@@ -29,6 +29,8 @@ Question types:
 - CLARIFY: something said that could be interpreted in two meaningfully different ways
 - FOLLOW-UP: a strong signal in the conversation worth exploring further right now
 
+Also identify the single most important NEXT MOVE: the concrete action the room needs to take to move forward. This is not a question — it is a directive. If no clear next move exists yet, omit it or set it to null.
+
 Return JSON only, no explanation, no markdown:
 {
   "suggestions": [
@@ -37,7 +39,11 @@ Return JSON only, no explanation, no markdown:
       "question": "The exact question to ask, one sentence",
       "why": "One short phrase: the specific reason this matters right now"
     }
-  ]
+  ],
+  "nextMove": {
+    "action": "One bold sentence: the single most important thing this room needs to do",
+    "context": "One short phrase: why this is the critical path right now"
+  }
 }`;
 
 app.post('/api/suggest', async (req, res) => {

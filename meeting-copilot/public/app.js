@@ -251,6 +251,9 @@ async function runAnalysis(){
     if(data.suggestions && data.suggestions.length > 0){
       showSuggestions(data.suggestions);
     }
+    if(data.nextMove && data.nextMove.action){
+      updateNextMove(data.nextMove);
+    }
     lastAnalyzedLength = finalTranscript.length;
   } catch(err){
     console.error('Analysis error:', err.message);
@@ -392,6 +395,18 @@ function addToHistory(entry){
   var container = document.getElementById('history-cards');
   container.insertBefore(hCard, container.firstChild);
   document.getElementById('history-section').style.display = 'block';
+}
+
+function updateNextMove(nm){
+  var strip = document.getElementById('next-move-strip');
+  var action = document.getElementById('nm-action');
+  var context = document.getElementById('nm-context');
+  action.textContent = nm.action;
+  context.textContent = nm.context || '';
+  strip.style.display = 'block';
+  strip.style.animation = 'none';
+  void strip.offsetWidth;
+  strip.style.animation = '';
 }
 
 function showEmpty(show){
