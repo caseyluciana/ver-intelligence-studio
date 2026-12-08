@@ -22,6 +22,7 @@ var questionHistory = [];
 // ── Init ───────────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', function(){
   loadSettings();
+  loadTheme();
   showEmpty(true);
 
   if(!speechSupported){
@@ -37,6 +38,28 @@ document.addEventListener('DOMContentLoaded', function(){
     hint.classList.add('show');
   }
 });
+
+// ── Theme ──────────────────────────────────────────────────────────────────
+function loadTheme(){
+  var saved = localStorage.getItem('mc-theme') || 'dark';
+  document.documentElement.dataset.theme = saved;
+  updateThemeBtn(saved);
+}
+
+window.toggleTheme = function(){
+  var current = document.documentElement.dataset.theme;
+  var next = current === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  localStorage.setItem('mc-theme', next);
+  updateThemeBtn(next);
+};
+
+function updateThemeBtn(theme){
+  var btn = document.getElementById('theme-btn');
+  if(!btn) return;
+  btn.textContent = theme === 'dark' ? '☀' : '☾';
+  btn.title = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+}
 
 // ── Settings ───────────────────────────────────────────────────────────────
 function loadSettings(){
