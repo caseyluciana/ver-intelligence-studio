@@ -41,20 +41,12 @@ async function checkServerConfig(){
     serverHasKey = !!data.serverKeyConfigured;
     if(serverHasKey){
       document.getElementById('server-key-notice').style.display = 'flex';
-      document.getElementById('api-key-input').closest('.sp-field').style.display = 'none';
-    } else if(!localStorage.getItem('mc-api-key')){
+    } else {
+      document.getElementById('not-configured-notice').style.display = 'block';
       toggleSettings();
-      var hint = document.getElementById('sp-hint');
-      hint.textContent = 'Add your Anthropic API key to get started.';
-      hint.classList.add('show');
     }
   } catch(e){
-    if(!localStorage.getItem('mc-api-key')){
-      toggleSettings();
-      var hint2 = document.getElementById('sp-hint');
-      hint2.textContent = 'Add your Anthropic API key to get started.';
-      hint2.classList.add('show');
-    }
+    document.getElementById('not-configured-notice').style.display = 'block';
   }
 }
 
@@ -82,28 +74,18 @@ function updateThemeBtn(theme){
 
 // ── Settings ───────────────────────────────────────────────────────────────
 function loadSettings(){
-  var key = localStorage.getItem('mc-api-key') || '';
   var model = localStorage.getItem('mc-model') || 'claude-sonnet-5-5';
   var interval = localStorage.getItem('mc-interval') || '30';
-  document.getElementById('api-key-input').value = key;
   document.getElementById('model-select').value = model;
   document.getElementById('interval-select').value = interval;
 }
 
 window.saveSettings = function(){
-  var key = document.getElementById('api-key-input').value.trim();
   var model = document.getElementById('model-select').value;
   var interval = document.getElementById('interval-select').value;
-  var hint = document.getElementById('sp-hint');
-
-  if(!key){
-    hint.textContent = 'API key is required.';
-    hint.classList.add('show');
-    return;
-  }
-  localStorage.setItem('mc-api-key', key);
   localStorage.setItem('mc-model', model);
   localStorage.setItem('mc-interval', interval);
+  var hint = document.getElementById('sp-hint');
   hint.textContent = 'Saved.';
   hint.style.color = 'var(--listening)';
   hint.classList.add('show');
@@ -166,11 +148,8 @@ window.toggleListening = function(){
 };
 
 function startListening(){
-  if(!serverHasKey && !localStorage.getItem('mc-api-key')){
+  if(!serverHasKey){
     toggleSettings();
-    var hint = document.getElementById('sp-hint');
-    hint.textContent = 'Add your API key first.';
-    hint.classList.add('show');
     return;
   }
   if(!speechSupported) return;
