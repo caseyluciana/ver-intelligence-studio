@@ -10,6 +10,7 @@ var isAnalyzing = false;
 var isFocusMode = false;
 var recognition = null;
 var speechSupported = ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window);
+var serverHasKey = false;
 
 var finalTranscript = '';
 var lastAnalyzedLength = 0;
@@ -24,20 +25,38 @@ document.addEventListener('DOMContentLoaded', function(){
   loadSettings();
   loadTheme();
   showEmpty(true);
+  checkServerConfig();
 
   if(!speechSupported){
     document.getElementById('no-speech-banner').style.display = 'block';
     document.getElementById('manual-section').style.display = 'block';
     document.getElementById('start-btn').style.display = 'none';
   }
-
-  if(!localStorage.getItem('mc-api-key')){
-    toggleSettings();
-    var hint = document.getElementById('sp-hint');
-    hint.textContent = 'Add your Anthropic API key to get started.';
-    hint.classList.add('show');
-  }
 });
+
+async function checkServerConfig(){
+  try {
+    var res = await fetch('/api/config');
+    var data = await res.json();
+    serverHasKey = !!data.serverKeyConfigured;
+    if(serverHasKey){
+      document.getElementById('server-key-notice').style.display = 'flex';
+      document.getElementById('api-key-input').closest('.sp-field').style.display = 'none';
+    } else if(!localStorage.getItem('mc-api-key')){
+      toggleSettings();
+      var hint = document.getElementById('sp-hint');
+      hint.textContent = 'Add your Anthropic API key to get started.';
+      hint.classList.add('show');
+    }
+  } catch(e){
+    if(!localStorage.getItem('mc-api-key')){
+      toggleSettings();
+      var hint2 = document.getElementById('sp-hint');
+      hint2.textContent = 'Add your Anthropic API key to get started.';
+      hint2.classList.add('show');
+    }
+  }
+}
 
 // ── Theme ──────────────────────────────────────────────────────────────────
 function loadTheme(){
@@ -147,7 +166,7 @@ window.toggleListening = function(){
 };
 
 function startListening(){
-  if(!localStorage.getItem('mc-api-key')){
+  if(!serverHasKey && !localStorage.getItem('mc-api-key')){
     toggleSettings();
     var hint = document.getElementById('sp-hint');
     hint.textContent = 'Add your API key first.';

@@ -1,7 +1,8 @@
 // Meeting Copilot — Backend
 // npm install && npm start → http://localhost:3000
-// Add your Anthropic API key in the app settings panel
+// Optional: add ANTHROPIC_API_KEY to a .env file to skip the in-app key prompt
 
+require('dotenv').config();
 const express = require('express');
 const fetch = require('node-fetch');
 const path = require('path');
@@ -46,10 +47,15 @@ Return JSON only, no explanation, no markdown:
   }
 }`;
 
+app.get('/api/config', (req, res) => {
+  res.json({ serverKeyConfigured: !!process.env.ANTHROPIC_API_KEY });
+});
+
 app.post('/api/suggest', async (req, res) => {
   const { transcript, context, history, apiKey, model } = req.body;
+  const resolvedKey = process.env.ANTHROPIC_API_KEY || apiKey;
 
-  if (!apiKey || !apiKey.startsWith('sk-ant')) {
+  if (!resolvedKey || !resolvedKey.startsWith('sk-ant')) {
     return res.status(400).json({ error: 'Valid Anthropic API key required (starts with sk-ant-)' });
   }
   if (!transcript || transcript.trim().split(/\s+/).length < 15) {
@@ -66,7 +72,7 @@ app.post('/api/suggest', async (req, res) => {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'x-api-key': apiKey,
+        'x-api-key': resolvedKey,
         'anthropic-version': '2023-06-01'
       },
       body: JSON.stringify({
