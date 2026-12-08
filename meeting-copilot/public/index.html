@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meeting Copilot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="top-bar">
+  <div class="tb-left">
+    <div class="status-dot" id="status-dot"></div>
+    <span class="app-name">Meeting Copilot</span>
+    <span class="status-label" id="status-label">Ready</span>
+  </div>
+  <div class="tb-right">
+    <span class="session-time" id="session-time">00:00</span>
+    <button class="icon-btn" id="settings-btn" title="Settings" onclick="toggleSettings()">&#9881;</button>
+    <button class="icon-btn" id="focus-btn" title="Focus Mode" onclick="toggleFocus()">&#9705;</button>
+  </div>
+</header>
+
+<div class="settings-panel" id="settings-panel">
+  <div class="sp-grid">
+    <div class="sp-field">
+      <label class="sp-label">Anthropic API Key</label>
+      <input class="sp-input" type="password" id="api-key-input" placeholder="sk-ant-...">
+    </div>
+    <div class="sp-field">
+      <label class="sp-label">Model</label>
+      <select class="sp-select" id="model-select">
+        <option value="claude-sonnet-5-5">Sonnet 5.5 — Recommended</option>
+        <option value="claude-haiku-5-5">Haiku 5.5 — Fastest</option>
+        <option value="claude-opus-5-5">Opus 5.5 — Best quality</option>
+      </select>
+    </div>
+    <div class="sp-field">
+      <label class="sp-label">Analysis interval</label>
+      <select class="sp-select" id="interval-select">
+        <option value="20">20 seconds</option>
+        <option value="30" selected>30 seconds</option>
+        <option value="45">45 seconds</option>
+        <option value="60">60 seconds</option>
+      </select>
+    </div>
+    <button class="sp-save" onclick="saveSettings()">Save</button>
+  </div>
+  <div class="sp-hint" id="sp-hint"></div>
+</div>
+
+<main class="main">
+
+  <section class="context-section">
+    <button class="sec-toggle" onclick="toggleSection('ctx')">
+      <span class="sec-toggle-label">Meeting Context</span>
+      <span class="sec-toggle-hint">agenda, topic, participants</span>
+      <span class="sec-caret" id="ctx-caret">&#9656;</span>
+    </button>
+    <div class="sec-body" id="ctx-body">
+      <textarea class="context-input" id="meeting-context" placeholder="Optional: paste the agenda, meeting topic, or key participants. Helps surface more relevant questions."></textarea>
+    </div>
+  </section>
+
+  <section class="question-zone" id="question-zone">
+    <div class="qz-empty" id="qz-empty">
+      <div class="qz-empty-ring">&#9675;</div>
+      <div class="qz-empty-text">Listening for the right moment to ask</div>
+      <div class="qz-empty-sub">Questions surface only when worth asking</div>
+    </div>
+    <div id="question-cards"></div>
+  </section>
+
+  <section class="voice-section">
+    <div class="voice-bar">
+      <div class="voice-waves" id="voice-waves">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="voice-interim" id="voice-interim">Start listening to begin capturing voice</div>
+    </div>
+    <div class="no-speech-banner" id="no-speech-banner" style="display:none">
+      Voice capture requires Chrome or Edge. Use manual paste mode below.
+    </div>
+  </section>
+
+  <section class="manual-section" id="manual-section" style="display:none">
+    <button class="sec-toggle" onclick="toggleSection('manual')">
+      <span class="sec-toggle-label">Manual Paste</span>
+      <span class="sec-toggle-hint">fallback: paste transcript chunks</span>
+      <span class="sec-caret" id="manual-caret">&#9656;</span>
+    </button>
+    <div class="sec-body" id="manual-body">
+      <textarea class="context-input" id="manual-transcript" placeholder="Paste transcript text here, then click Analyze."></textarea>
+      <button class="analyze-btn" onclick="analyzeManual()">Analyze this chunk</button>
+    </div>
+  </section>
+
+  <section class="transcript-section">
+    <button class="sec-toggle" onclick="toggleSection('tx')">
+      <span class="sec-toggle-label">Live Transcript</span>
+      <span class="tx-count" id="tx-count">0 words</span>
+      <span class="sec-caret" id="tx-caret">&#9656;</span>
+    </button>
+    <div class="sec-body" id="tx-body">
+      <div class="tx-text" id="tx-text"></div>
+    </div>
+  </section>
+
+  <section class="history-section" id="history-section" style="display:none">
+    <button class="sec-toggle" onclick="toggleSection('hist')">
+      <span class="sec-toggle-label">Previous Questions</span>
+      <span class="sec-caret" id="hist-caret">&#9656;</span>
+    </button>
+    <div class="sec-body" id="hist-body">
+      <div id="history-cards"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="bottom-bar">
+  <button class="start-btn" id="start-btn" onclick="toggleListening()">&#9654; Start Listening</button>
+  <button class="export-btn" id="export-btn" onclick="exportNotes()" disabled>&#8595; Export Notes</button>
+</footer>
+
+<div class="focus-overlay" id="focus-overlay">
+  <div class="focus-content" id="focus-content">
+    <div class="focus-empty" id="focus-empty">
+      <div class="focus-empty-ring">&#9675;</div>
+      <div class="focus-empty-text">Listening&hellip;</div>
+    </div>
+  </div>
+  <div class="focus-footer">
+    <div class="focus-status">
+      <div class="status-dot listening" id="focus-dot"></div>
+      <span id="focus-time">00:00</span>
+    </div>
+    <button class="focus-exit-btn" onclick="toggleFocus()">&#10005; Exit Focus</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
