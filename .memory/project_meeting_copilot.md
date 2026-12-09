@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: aeb5301a-83a8-4fb0-a536-00e54c88e81e
-  modified: 2026-12-09T00:42:51.796Z
+  modified: 2026-12-09T08:27:26.506Z
 ---
 
 Meeting Copilot is a fully working voice-first meeting intelligence tool built Dec 8, 2026.
@@ -50,3 +50,24 @@ This is how the RISFest team also avoids the enterprise key problem.
 
 ## Proof of Concept
 Confirmed working Dec 8, 2026 — read test script aloud, got DECISION + GAP cards + NEXT MOVE strip on first successful run.
+
+---
+
+## v4 Roadmap — Shower Thoughts Dec 9 2026 (Casey's ideas, save for next session)
+
+**Mode 3 — Full Audio Capture:**
+Add BlackHole (Mac) / VoiceMeeter (Windows) as a third input mode tab. Virtual audio device routes ALL call audio (all participants) through a fake mic → Web Speech API captures everyone. One-time install, then it just works. Third tab: "🔊 Full Audio" alongside CC Paste and Live Voice.
+
+**Speech Prep / Solo Voice Mode:**
+Completely different use case — solo practice before a fireside chat, roundtable, or keynote. User records themselves talking through their remarks. System prompt flips: instead of surfacing questions TO ask, it surfaces questions the AUDIENCE is likely to ask. Gap analysis on the speaker's own talking points. Prep intelligence, not meeting intelligence. Marc use case specifically called out.
+
+**Meeting Wrapped — Cinematic End-of-Session Summary:**
+Like Spotify Wrapped but for a meeting. End of session → animated full-screen cinematic card sequence:
+- Topics covered (count)
+- Decisions surfaced
+- Top question of the session
+- NEXT MOVE prominent
+- Key stats (words captured, duration, questions used vs. skipped)
+Animated HTML, downloadable, shareable. Same visual language as the cinematic generator. This is the moment the tool becomes legendary — something Marc screenshots and puts in Slack.
+
+**Build order for next session:** Mode 3 (quick, additive) → Speech Prep (new system prompt logic) → Meeting Wrapped (the star, build last)
