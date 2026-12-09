@@ -204,6 +204,7 @@ function stopListening(){
   isListening = false;
   clearTimeout(analysisTimer);
   clearInterval(sessionTimer);
+  if(wordsSinceLastAnalysis() >= 20) runAnalysis();
 
   setStatus('ready');
   document.getElementById('start-btn').textContent = '▶ Start Listening';
