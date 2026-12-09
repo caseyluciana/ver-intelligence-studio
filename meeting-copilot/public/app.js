@@ -19,6 +19,9 @@ var sessionStart = null;
 var sessionTimer = null;
 var questionCounter = 0;
 var questionHistory = [];
+var sidebarOpen = false;
+var textModeActive = false;
+var sidebarItems = {};
 
 // ── Init ───────────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', function(){
@@ -32,6 +35,13 @@ document.addEventListener('DOMContentLoaded', function(){
     document.getElementById('manual-section').style.display = 'block';
     document.getElementById('start-btn').style.display = 'none';
   }
+
+  document.addEventListener('keydown', function(e){
+    if(textModeActive && e.shiftKey && e.key === 'Enter'){
+      e.preventDefault();
+      analyzeTextMode();
+    }
+  });
 });
 
 async function checkServerConfig(){
@@ -275,7 +285,9 @@ function showSuggestions(suggestions){
   showEmpty(false);
   suggestions.forEach(function(s){
     var id = ++questionCounter;
-    questionHistory.push({ id: id, type: s.type, question: s.question, why: s.why, status: 'active' });
+    var entry = { id: id, type: s.type, question: s.question, why: s.why, status: 'active' };
+    questionHistory.push(entry);
+    addToSidebarLog(entry);
     var card = buildCard(s, id, false);
     var container = document.getElementById('question-cards');
     container.insertBefore(card, container.firstChild);
@@ -377,14 +389,15 @@ window.markQuestion = function(id, action){
 
   var card = document.querySelector('.q-card[data-id="' + id + '"]');
   if(card){
-    card.classList.add('removing');
+    card.classList.add('flip-out');
     setTimeout(function(){
       if(card.parentNode) card.parentNode.removeChild(card);
+      updateSidebarStatus(id, action);
       addToHistory(entry);
       var active = document.querySelectorAll('.q-card');
       if(active.length === 0) showEmpty(true);
       if(isFocusMode) updateFocusCard();
-    }, 260);
+    }, 450);
   }
 };
 
@@ -406,6 +419,85 @@ function updateNextMove(nm){
   void strip.offsetWidth;
   strip.style.animation = '';
 }
+
+// ── Session Log Sidebar ───────────────────────────────────────────────────
+window.toggleSidebar = function(){
+  sidebarOpen = !sidebarOpen;
+  document.getElementById('q-sidebar').classList.toggle('open', sidebarOpen);
+  document.getElementById('log-btn').classList.toggle('active', sidebarOpen);
+};
+
+function addToSidebarLog(entry){
+  var list = document.getElementById('qs-list');
+  var empty = list.querySelector('.qs-empty');
+  if(empty) list.removeChild(empty);
+
+  var item = document.createElement('div');
+  item.className = 'qs-item';
+  item.dataset.id = entry.id;
+  sidebarItems[entry.id] = item;
+
+  var top = document.createElement('div');
+  top.className = 'qs-item-top';
+
+  var num = document.createElement('span');
+  num.className = 'qs-num';
+  num.textContent = '#' + entry.id;
+
+  var badge = document.createElement('span');
+  badge.className = 'qs-badge';
+  badge.textContent = entry.type;
+  badge.style.background = 'color-mix(in srgb,var(--' + typeVar(entry.type) + ') 15%,transparent)';
+  badge.style.color = 'var(--' + typeVar(entry.type) + ')';
+
+  var status = document.createElement('span');
+  status.className = 'qs-status active';
+  status.textContent = '●';
+
+  top.appendChild(num);
+  top.appendChild(badge);
+  top.appendChild(status);
+
+  var q = document.createElement('div');
+  q.className = 'qs-question';
+  q.textContent = entry.question;
+
+  item.appendChild(top);
+  item.appendChild(q);
+  list.insertBefore(item, list.firstChild);
+}
+
+function updateSidebarStatus(id, action){
+  var item = sidebarItems[id];
+  if(!item) return;
+  var status = item.querySelector('.qs-status');
+  if(!status) return;
+  status.className = 'qs-status ' + action;
+  status.textContent = action === 'used' ? '✓' : '✕';
+}
+
+// ── Text Mode ─────────────────────────────────────────────────────────────
+window.toggleTextMode = function(){
+  textModeActive = !textModeActive;
+  var tmSection = document.getElementById('text-mode-section');
+  var voiceSection = document.querySelector('.voice-section');
+  var btn = document.getElementById('textmode-btn');
+  tmSection.classList.toggle('active', textModeActive);
+  voiceSection.classList.toggle('hidden', textModeActive);
+  btn.classList.toggle('text-active', textModeActive);
+  if(textModeActive && isListening) stopListening();
+};
+
+window.analyzeTextMode = function(){
+  var input = document.getElementById('tm-input');
+  var text = input.value.trim();
+  if(!text) return;
+  finalTranscript += ' ' + text;
+  updateTranscript();
+  input.value = '';
+  lastAnalyzedLength = 0;
+  runAnalysis();
+};
 
 function showEmpty(show){
   var empty = document.getElementById('qz-empty');
@@ -481,45 +573,77 @@ function updateSessionTime(){
 
 // ── Export ─────────────────────────────────────────────────────────────────
 window.exportNotes = function(){
-  var lines = [];
-  var now = new Date().toLocaleString();
-  lines.push('Meeting Copilot — Session Notes');
-  lines.push('Generated: ' + now);
-  lines.push('');
-
+  var now = new Date();
+  var dateStr = now.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  var timeStr = now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
   var ctx = document.getElementById('meeting-context').value.trim();
-  if(ctx){ lines.push('Meeting Context:'); lines.push(ctx); lines.push(''); }
-
   var used = questionHistory.filter(function(q){ return q.status === 'used'; });
   var skipped = questionHistory.filter(function(q){ return q.status === 'skip'; });
+  var txText = finalTranscript.trim();
+  var words = txText.split(/\s+/).filter(Boolean).length;
 
-  if(used.length){
-    lines.push('Questions Used:');
-    used.forEach(function(q){
-      lines.push('  [' + q.type + '] ' + q.question);
-      lines.push('  Why: ' + q.why);
-      lines.push('');
-    });
-  }
-  if(skipped.length){
-    lines.push('Questions Skipped:');
-    skipped.forEach(function(q){
-      lines.push('  [' + q.type + '] ' + q.question);
-    });
-    lines.push('');
+  var nmAction = document.getElementById('nm-action') ? document.getElementById('nm-action').textContent : '';
+  var nmContext = document.getElementById('nm-context') ? document.getElementById('nm-context').textContent : '';
+
+  var typeColors = {GAP:'#60A5FA',DECISION:'#F59E0B',RISK:'#F87171',CLARIFY:'#A78BFA','FOLLOW-UP':'#34D399'};
+
+  function badge(type){
+    var c = typeColors[type] || '#A78BFA';
+    return '<span style="display:inline-block;font-size:7pt;font-weight:900;letter-spacing:0.1em;text-transform:uppercase;padding:2px 9px;border-radius:99px;background:' + c + '22;color:' + c + ';border:1px solid ' + c + '44;margin-bottom:8px;">' + type + '</span>';
   }
 
-  if(finalTranscript.trim()){
-    lines.push('Transcript:');
-    lines.push(finalTranscript.trim());
-  }
+  var usedCards = '';
+  used.forEach(function(q){
+    usedCards += '<div style="padding:18px 20px;margin-bottom:12px;background:#F9F8FF;border:1px solid #E8E5FF;border-left:3px solid ' + (typeColors[q.type]||'#A78BFA') + ';border-radius:10px;">' +
+      badge(q.type) +
+      '<div style="font-size:13pt;font-weight:700;color:#1A1040;line-height:1.4;margin-bottom:8px;">' + q.question + '</div>' +
+      '<div style="font-size:8.5pt;color:#6B6080;padding-left:12px;border-left:2px solid #E0D9FF;">' + q.why + '</div>' +
+      '</div>';
+  });
 
-  var text = lines.join('\n');
-  copyToClipboard(text);
+  var skippedCards = '';
+  skipped.forEach(function(q){
+    skippedCards += '<div style="padding:10px 14px;margin-bottom:6px;border:1px solid #EEE;border-radius:8px;opacity:0.65;">' +
+      badge(q.type) +
+      '<div style="font-size:9pt;font-weight:600;color:#6B6080;">' + q.question + '</div>' +
+      '</div>';
+  });
+
+  var nmBlock = nmAction ? '<div style="margin:32px 0;padding:22px 24px;background:linear-gradient(135deg,#FDF4FF,#F5F3FF);border:1px solid #E8D5FF;border-left:4px solid #E879F9;border-radius:12px;">' +
+    '<div style="font-size:7pt;font-weight:900;letter-spacing:0.14em;text-transform:uppercase;color:#E879F9;margin-bottom:10px;">&#9654; Next Move</div>' +
+    '<div style="font-size:14pt;font-weight:800;color:#1A1040;line-height:1.4;margin-bottom:8px;">' + nmAction + '</div>' +
+    '<div style="font-size:8.5pt;color:#6B6080;">' + nmContext + '</div>' +
+    '</div>' : '';
+
+  var ctxBlock = ctx ? '<div style="margin-bottom:24px;padding:14px 16px;background:#F5F4FF;border-radius:8px;border:1px solid #E8E5FF;"><div style="font-size:7.5pt;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9B8EC4;margin-bottom:6px;">Meeting Context</div><div style="font-size:9pt;color:#3D3060;line-height:1.6;">' + ctx + '</div></div>' : '';
+
+  var html = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Meeting Brief</title>' +
+    '<link rel="preconnect" href="https://fonts.googleapis.com">' +
+    '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">' +
+    '<style>*{box-sizing:border-box;margin:0;padding:0;}body{font-family:Inter,system-ui,sans-serif;background:#FAFAFA;color:#1A1040;padding:40px 24px;}' +
+    '.page{max-width:780px;margin:0 auto;background:#fff;border-radius:16px;padding:48px;box-shadow:0 4px 40px rgba(100,80,200,0.08);}' +
+    '@media print{body{background:#fff;padding:0;}.page{box-shadow:none;border-radius:0;padding:32px;}}' +
+    'h1{font-size:22pt;font-weight:800;color:#1A1040;letter-spacing:-0.02em;margin-bottom:6px;}' +
+    '.section-label{font-size:7.5pt;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:#9B8EC4;margin:28px 0 14px;}' +
+    'hr{border:none;border-top:1px solid #EDE9FF;margin:28px 0;}' +
+    '.tx{font-size:8pt;color:#6B6080;line-height:1.9;white-space:pre-wrap;padding:16px;background:#F9F8FF;border-radius:8px;border:1px solid #EDE9FF;max-height:300px;overflow:auto;}' +
+    '</style></head><body><div class="page">' +
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;padding-bottom:20px;border-bottom:2px solid #EDE9FF;">' +
+    '<div><div style="font-size:7.5pt;font-weight:900;letter-spacing:0.14em;text-transform:uppercase;color:#A78BFA;margin-bottom:6px;">Meeting Copilot</div>' +
+    '<h1>Meeting Brief</h1>' +
+    '<div style="font-size:8.5pt;color:#9B8EC4;margin-top:4px;">' + dateStr + ' &middot; ' + timeStr + '</div></div>' +
+    '<div style="text-align:right;font-size:7.5pt;color:#C4BCE0;text-transform:uppercase;letter-spacing:0.08em;font-weight:700;">Confidential</div>' +
+    '</div>' +
+    ctxBlock +
+    nmBlock +
+    (used.length ? '<div class="section-label">Questions Asked (' + used.length + ')</div>' + usedCards : '') +
+    (skipped.length ? '<hr><div class="section-label">Questions Noted (' + skipped.length + ')</div>' + skippedCards : '') +
+    (txText ? '<hr><div class="section-label">Session Transcript &middot; ' + words + ' words</div><div class="tx">' + txText + '</div>' : '') +
+    '</div></body></html>';
 
   var a = document.createElement('a');
-  a.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(text);
-  a.download = 'meeting-notes-' + Date.now() + '.txt';
+  a.href = 'data:text/html;charset=utf-8,' + encodeURIComponent(html);
+  a.download = 'meeting-brief-' + Date.now() + '.html';
   a.click();
 };
 

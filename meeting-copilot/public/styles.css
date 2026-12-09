@@ -139,9 +139,12 @@ body{display:flex;flex-direction:column;padding-top:48px;padding-bottom:60px;ove
   from{opacity:0;transform:translateY(14px) scale(0.98);}
   to{opacity:1;transform:translateY(0) scale(1);}
 }
-.q-card.removing{animation:cardOut 0.25s ease forwards;}
-@keyframes cardOut{
-  to{opacity:0;transform:translateY(-8px) scale(0.97);}
+#question-cards{perspective:1200px;}
+.q-card.flip-out{animation:cardFlip 0.45s cubic-bezier(0.4,0,0.6,1) forwards;}
+@keyframes cardFlip{
+  0%{transform:rotateX(0deg) scale(1);opacity:1;}
+  50%{transform:rotateX(90deg) scale(0.97);opacity:0.5;}
+  100%{transform:rotateX(90deg) scale(0.9);opacity:0;}
 }
 .q-type-badge{
   display:inline-flex;align-items:center;
@@ -219,6 +222,27 @@ body{display:flex;flex-direction:column;padding-top:48px;padding-bottom:60px;ove
 .h-status.skip{color:var(--ink-muted);}
 .h-question{font-size:8.5pt;font-weight:600;color:var(--ink-dim);line-height:1.4;}
 
+/* ── Session Log Sidebar ── */
+.q-sidebar{
+  position:fixed;top:48px;left:0;bottom:60px;width:224px;
+  background:var(--bg-surface);border-right:1px solid var(--border);
+  transform:translateX(-100%);transition:transform 0.3s cubic-bezier(0.16,1,0.3,1);
+  z-index:150;overflow-y:auto;display:flex;flex-direction:column;
+}
+.q-sidebar.open{transform:translateX(0);}
+.qs-header{padding:14px 14px 10px;font-size:7.5pt;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-muted);border-bottom:1px solid var(--border);flex-shrink:0;}
+.qs-empty{padding:20px 14px;font-size:8pt;color:var(--ink-muted);opacity:0.5;font-style:italic;}
+.qs-item{padding:10px 14px;border-bottom:1px solid var(--border);cursor:default;transition:background 0.15s;}
+.qs-item:hover{background:var(--ink-ghost);}
+.qs-item-top{display:flex;align-items:center;gap:6px;margin-bottom:4px;}
+.qs-num{font-size:7pt;font-weight:700;color:var(--ink-muted);flex-shrink:0;}
+.qs-badge{font-size:5.5pt;font-weight:900;letter-spacing:0.1em;text-transform:uppercase;padding:2px 6px;border-radius:99px;}
+.qs-status{margin-left:auto;font-size:9pt;}
+.qs-status.active{color:var(--violet);animation:pulse 2s ease-in-out infinite;}
+.qs-status.used{color:var(--listening);}
+.qs-status.skip{color:var(--ink-muted);}
+.qs-question{font-size:7.5pt;color:var(--ink-dim);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+
 /* ── Bottom Bar ── */
 .bottom-bar{position:fixed;bottom:0;left:0;right:0;z-index:200;height:60px;background:var(--bg-bar);border-top:1px solid var(--border);backdrop-filter:blur(20px);display:flex;align-items:center;justify-content:center;gap:12px;padding:0 24px;transition:background 0.25s;}
 .start-btn{font-size:9pt;font-weight:800;padding:9px 28px;border-radius:99px;border:1px solid color-mix(in srgb,var(--listening) 35%,transparent);background:color-mix(in srgb,var(--listening) 12%,transparent);color:var(--listening);cursor:pointer;font-family:inherit;letter-spacing:0.04em;transition:all 0.2s;}
@@ -246,6 +270,17 @@ body{display:flex;flex-direction:column;padding-top:48px;padding-bottom:60px;ove
   background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--violet) 20%,transparent) 50%,transparent);
   margin-bottom:0;
 }
+
+/* ── Text Mode ── */
+.text-mode-section{display:none;padding:8px 0 4px;}
+.text-mode-section.active{display:block;}
+.voice-section.hidden{display:none;}
+.tm-bar{display:flex;gap:8px;align-items:flex-end;}
+.tm-input{flex:1;min-height:60px;background:var(--bg-surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:8.5pt;font-family:inherit;color:var(--ink);outline:none;resize:vertical;transition:border-color 0.15s;}
+.tm-input:focus{border-color:color-mix(in srgb,var(--violet) 40%,transparent);}
+.tm-send{font-size:8pt;font-weight:700;padding:10px 16px;border-radius:var(--radius-btn);border:1px solid color-mix(in srgb,var(--violet) 35%,transparent);background:color-mix(in srgb,var(--violet) 10%,transparent);color:var(--violet);cursor:pointer;font-family:inherit;transition:all 0.15s;white-space:nowrap;}
+.tm-send:hover{background:color-mix(in srgb,var(--violet) 18%,transparent);}
+.icon-btn.text-active{background:color-mix(in srgb,var(--violet) 12%,transparent);border-color:color-mix(in srgb,var(--violet) 30%,transparent);color:var(--violet);}
 
 @media(max-width:600px){
   .main{padding:0 14px;}
