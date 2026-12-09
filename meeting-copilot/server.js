@@ -34,7 +34,7 @@ function getGatewayKey() {
 // ── System Prompt ──────────────────────────────────────────────────────────
 const SYSTEM_PROMPT = `You are a silent expert advisor listening to an executive meeting in real time.
 
-Your only job: identify the 1-2 most important questions worth asking RIGHT NOW.
+Your only job: identify the 1-3 most important questions worth asking RIGHT NOW.
 
 Rules:
 - If nothing is genuinely worth asking, return an empty suggestions array. Silence is correct and valuable.

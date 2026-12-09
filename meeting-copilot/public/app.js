@@ -22,6 +22,7 @@ var questionHistory = [];
 var sidebarOpen = false;
 var textModeActive = false;
 var sidebarItems = {};
+var currentMode = 'paste';
 
 // ── Init ───────────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', function(){
@@ -37,7 +38,7 @@ document.addEventListener('DOMContentLoaded', function(){
   }
 
   document.addEventListener('keydown', function(e){
-    if(textModeActive && e.shiftKey && e.key === 'Enter'){
+    if(currentMode === 'paste' && e.shiftKey && e.key === 'Enter'){
       e.preventDefault();
       analyzeTextMode();
     }
@@ -478,14 +479,26 @@ function updateSidebarStatus(id, action){
 
 // ── Text Mode ─────────────────────────────────────────────────────────────
 window.toggleTextMode = function(){
-  textModeActive = !textModeActive;
-  var tmSection = document.getElementById('text-mode-section');
-  var voiceSection = document.querySelector('.voice-section');
-  var btn = document.getElementById('textmode-btn');
-  tmSection.classList.toggle('active', textModeActive);
-  voiceSection.classList.toggle('hidden', textModeActive);
-  btn.classList.toggle('text-active', textModeActive);
-  if(textModeActive && isListening) stopListening();
+  // no-op — mode is now controlled by switchMode() via tab UI
+};
+
+window.switchMode = function(mode){
+  currentMode = mode;
+  document.getElementById('tab-paste').classList.toggle('active', mode === 'paste');
+  document.getElementById('tab-voice').classList.toggle('active', mode === 'voice');
+  document.getElementById('text-mode-section').classList.toggle('active', mode === 'paste');
+  var vs = document.getElementById('voice-section-wrap');
+  if(vs) vs.classList.toggle('hidden', mode !== 'voice');
+  if(mode === 'voice' && !isListening) startListening();
+  if(mode === 'paste' && isListening) stopListening();
+};
+
+window.startBtnClick = function(){
+  if(currentMode === 'paste'){
+    switchMode('voice');
+  } else {
+    toggleListening();
+  }
 };
 
 window.analyzeTextMode = function(){

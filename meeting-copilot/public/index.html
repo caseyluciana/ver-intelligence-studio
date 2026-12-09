@@ -19,7 +19,6 @@
   <div class="tb-right">
     <span class="session-time" id="session-time">00:00</span>
     <button class="icon-btn" id="log-btn" title="Session log" onclick="toggleSidebar()">&#9776;</button>
-    <button class="icon-btn" id="textmode-btn" title="Text mode (accessibility)" onclick="toggleTextMode()">&#9000;</button>
     <button class="icon-btn" id="theme-btn" title="Toggle light/dark" onclick="toggleTheme()">&#9790;</button>
     <button class="icon-btn" id="settings-btn" title="Settings" onclick="toggleSettings()">&#9881;</button>
     <button class="icon-btn" id="focus-btn" title="Focus Mode" onclick="toggleFocus()">&#9705;</button>
@@ -87,7 +86,20 @@
     </div>
   </section>
 
-  <section class="voice-section">
+  <div class="mode-tabs">
+    <button class="mode-tab active" id="tab-paste" onclick="switchMode('paste')">&#128203; Paste Transcript</button>
+    <button class="mode-tab" id="tab-voice" onclick="switchMode('voice')">&#127908; Live Voice</button>
+  </div>
+  <div class="mode-compat">Works with Google Meet &middot; Zoom &middot; Microsoft Teams &middot; Slack Huddles</div>
+
+  <section class="text-mode-section active" id="text-mode-section">
+    <div class="tm-bar">
+      <textarea class="tm-input" id="tm-input" placeholder="Paste live captions or transcript chunks from any platform — hit Analyze or press Shift+Enter..."></textarea>
+      <button class="tm-send" onclick="analyzeTextMode()">Analyze</button>
+    </div>
+  </section>
+
+  <section class="voice-section hidden" id="voice-section-wrap">
     <div class="voice-bar">
       <div class="voice-waves" id="voice-waves">
         <span></span><span></span><span></span><span></span><span></span>
@@ -95,14 +107,7 @@
       <div class="voice-interim" id="voice-interim">Start listening to begin capturing voice</div>
     </div>
     <div class="no-speech-banner" id="no-speech-banner" style="display:none">
-      Voice capture requires Chrome or Edge. Use manual paste mode below.
-    </div>
-  </section>
-
-  <section class="text-mode-section" id="text-mode-section">
-    <div class="tm-bar">
-      <textarea class="tm-input" id="tm-input" placeholder="Type or paste what was just said — hit Analyze or press Shift+Enter..."></textarea>
-      <button class="tm-send" onclick="analyzeTextMode()">Analyze</button>
+      Voice capture requires Chrome or Edge. Switch to Paste Transcript mode above.
     </div>
   </section>
 
@@ -142,7 +147,7 @@
 </main>
 
 <footer class="bottom-bar">
-  <button class="start-btn" id="start-btn" onclick="toggleListening()">&#9654; Start Listening</button>
+  <button class="start-btn" id="start-btn" onclick="startBtnClick()">&#9654; Start Listening</button>
   <button class="export-btn" id="export-btn" onclick="exportNotes()" disabled>&#8595; Export Notes</button>
 </footer>
 
