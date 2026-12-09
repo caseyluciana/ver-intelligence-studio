@@ -23,6 +23,8 @@ var sidebarOpen = false;
 var textModeActive = false;
 var sidebarItems = {};
 var currentMode = 'paste';
+var fullAudioConfirmed = localStorage.getItem('mc-fa-confirmed') === 'true';
+var prepMode = false;
 var extensionConnected = false;
 var extPollTimer = null;
 var lastExtWordCount = 0;
@@ -95,6 +97,9 @@ function loadSettings(){
   var interval = localStorage.getItem('mc-interval') || '30';
   document.getElementById('model-select').value = model;
   document.getElementById('interval-select').value = interval;
+  prepMode = localStorage.getItem('mc-prepmode') === 'true';
+  var ps = document.getElementById('prepmode-select');
+  if(ps) ps.value = String(prepMode);
 }
 
 window.saveSettings = function(){
@@ -102,6 +107,8 @@ window.saveSettings = function(){
   var interval = document.getElementById('interval-select').value;
   localStorage.setItem('mc-model', model);
   localStorage.setItem('mc-interval', interval);
+  prepMode = document.getElementById('prepmode-select').value === 'true';
+  localStorage.setItem('mc-prepmode', String(prepMode));
   var hint = document.getElementById('sp-hint');
   hint.textContent = 'Saved.';
   hint.style.color = 'var(--listening)';
@@ -185,6 +192,7 @@ function startListening(){
   document.getElementById('start-btn').textContent = '■ Stop Listening';
   document.getElementById('start-btn').classList.add('active');
   document.getElementById('export-btn').disabled = false;
+  var wb = document.getElementById('wrapped-btn'); if(wb) wb.disabled = false;
   document.getElementById('voice-waves').classList.add('active');
   document.getElementById('voice-interim').textContent = 'Listening…';
 }
@@ -258,7 +266,8 @@ async function runAnalysis(){
         context: context,
         history: historyText,
         apiKey: apiKey,
-        model: model
+        model: model,
+        prepMode: prepMode
       })
     });
     var data = await res.json();
@@ -512,6 +521,21 @@ window.switchMode = function(mode){
   if(vs) vs.classList.toggle('hidden', mode !== 'voice');
   if(mode === 'voice' && !isListening) startListening();
   if(mode === 'paste' && isListening) stopListening();
+  var faSection = document.getElementById('fullaudio-section');
+  if(faSection) faSection.classList.toggle('active', mode === 'fullaudio');
+  var tabFA = document.getElementById('tab-fullaudio');
+  if(tabFA) tabFA.classList.toggle('active', mode === 'fullaudio');
+  if(mode === 'fullaudio'){
+    if(fullAudioConfirmed){
+      document.getElementById('fa-guide').classList.add('hidden');
+      document.getElementById('fa-active').classList.remove('hidden');
+      startListening();
+    } else {
+      document.getElementById('fa-guide').classList.remove('hidden');
+      document.getElementById('fa-active').classList.add('hidden');
+      if(isListening) stopListening();
+    }
+  }
 };
 
 // ── Extension integration ─────────────────────────────────────────────────
@@ -723,6 +747,150 @@ window.exportNotes = function(){
   var a = document.createElement('a');
   a.href = 'data:text/html;charset=utf-8,' + encodeURIComponent(html);
   a.download = 'meeting-brief-' + Date.now() + '.html';
+  a.click();
+};
+
+// ── Full Audio ─────────────────────────────────────────────────────────────
+window.confirmFullAudioSetup = function(){
+  fullAudioConfirmed = true;
+  localStorage.setItem('mc-fa-confirmed','true');
+  document.getElementById('fa-guide').classList.add('hidden');
+  document.getElementById('fa-active').classList.remove('hidden');
+  startListening();
+};
+
+// ── Meeting Wrapped ────────────────────────────────────────────────────────
+window.generateWrapped = function(){
+  var now = new Date();
+  var dateStr = now.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  var ctx = (document.getElementById('meeting-context')||{}).value||'';
+  var used = questionHistory.filter(function(q){return q.status==='used';});
+  var skipped = questionHistory.filter(function(q){return q.status==='skip';});
+  var total = questionHistory.length;
+  var txText = finalTranscript.trim();
+  var words = txText.split(/\s+/).filter(Boolean).length;
+  var nmAction = '';
+  var nmEl = document.getElementById('nm-action');
+  if(nmEl) nmAction = nmEl.textContent||'';
+  var topQ = used.length ? used[0] : (questionHistory.length ? questionHistory[0] : null);
+  var durEl = document.getElementById('session-time');
+  var dur = durEl ? durEl.textContent : '00:00';
+
+  var typeColors = {GAP:'#60A5FA',DECISION:'#F59E0B',RISK:'#F87171',CLARIFY:'#A78BFA','FOLLOW-UP':'#34D399',PROBE:'#FB923C'};
+  var topQColor = topQ ? (typeColors[topQ.type]||'#A78BFA') : '#A78BFA';
+
+  var slides = [
+    '<div class="slide" data-bg="linear-gradient(135deg,#13132A 0%,#1C1C3C 100%)">' +
+    '<div class="slide-brand">Meeting Copilot</div>' +
+    '<div class="slide-eyebrow">Your meeting, wrapped.</div>' +
+    '<div class="slide-big" style="font-size:2.8rem;margin:24px 0;">' + (ctx.trim() ? ctx.trim().split(' ').slice(0,6).join(' ') + (ctx.trim().split(' ').length > 6 ? '...' : '') : 'Here\'s how it went') + '</div>' +
+    '<div class="slide-sub">' + dateStr + '</div>' +
+    '</div>',
+
+    '<div class="slide" data-bg="linear-gradient(135deg,#1C1040 0%,#2D1B69 100%)">' +
+    '<div class="slide-eyebrow">Time in the room</div>' +
+    '<div class="slide-num">' + dur + '</div>' +
+    '<div class="slide-label">session duration</div>' +
+    '</div>',
+
+    '<div class="slide" data-bg="linear-gradient(135deg,#0D1B3E 0%,#1E3A5F 100%)">' +
+    '<div class="slide-eyebrow">The conversation generated</div>' +
+    '<div class="slide-num">' + words.toLocaleString() + '</div>' +
+    '<div class="slide-label">words captured</div>' +
+    '</div>',
+
+    '<div class="slide" data-bg="linear-gradient(135deg,#1A0533 0%,#3B0764 100%)">' +
+    '<div class="slide-eyebrow">Surfaces that mattered</div>' +
+    '<div class="slide-num">' + total + '</div>' +
+    '<div class="slide-label">question' + (total !== 1 ? 's' : '') + ' surfaced</div>' +
+    '<div class="slide-detail">' + used.length + ' asked &nbsp;&middot;&nbsp; ' + skipped.length + ' passed on</div>' +
+    '</div>',
+
+    topQ ? (
+    '<div class="slide" data-bg="linear-gradient(135deg,' + topQColor + '22 0%,#13132A 100%)">' +
+    '<div class="slide-eyebrow">Top question of the session</div>' +
+    '<div class="slide-badge" style="background:' + topQColor + '22;color:' + topQColor + ';border:1px solid ' + topQColor + '44;">' + topQ.type + '</div>' +
+    '<div class="slide-question">' + topQ.question + '</div>' +
+    '</div>'
+    ) : null,
+
+    nmAction ? (
+    '<div class="slide" data-bg="linear-gradient(135deg,#2D0A3E 0%,#4A0E6B 100%)">' +
+    '<div class="slide-eyebrow" style="color:#E879F9;">&#9654; Next Move</div>' +
+    '<div class="slide-question" style="font-size:2rem;color:#fff;">' + nmAction + '</div>' +
+    '</div>'
+    ) : null,
+
+    '<div class="slide" data-bg="linear-gradient(135deg,#13132A 0%,#1C1C3C 100%)">' +
+    '<div class="slide-brand">Meeting Copilot</div>' +
+    '<div class="slide-eyebrow" style="margin-top:24px;">Meeting complete.</div>' +
+    '<div class="slide-sub" style="margin-top:16px;opacity:0.4;font-size:0.75rem;">' + dateStr + ' &nbsp;&middot;&nbsp; ' + dur + ' &nbsp;&middot;&nbsp; ' + words.toLocaleString() + ' words</div>' +
+    '</div>'
+  ].filter(Boolean);
+
+  var slideHTML = slides.join('\n');
+
+  var doc = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>Meeting Wrapped</title>' +
+    '<link rel="preconnect" href="https://fonts.googleapis.com">' +
+    '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800;900&display=swap" rel="stylesheet">' +
+    '<style>' +
+    '*{box-sizing:border-box;margin:0;padding:0;}' +
+    'html,body{height:100%;font-family:Inter,system-ui,sans-serif;background:#13132A;color:#fff;overflow:hidden;}' +
+    '.deck{position:relative;width:100vw;height:100vh;}' +
+    '.slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px;text-align:center;opacity:0;transition:opacity 0.6s ease,transform 0.6s ease;transform:translateY(32px);pointer-events:none;}' +
+    '.slide.active{opacity:1;transform:translateY(0);pointer-events:auto;}' +
+    '.slide-brand{font-size:0.6rem;font-weight:900;letter-spacing:0.2em;text-transform:uppercase;color:#A78BFA;margin-bottom:8px;}' +
+    '.slide-eyebrow{font-size:0.85rem;font-weight:600;color:rgba(255,255,255,0.5);letter-spacing:0.04em;margin-bottom:8px;}' +
+    '.slide-num{font-size:6rem;font-weight:900;letter-spacing:-0.04em;color:#fff;line-height:1;}' +
+    '.slide-label{font-size:1.1rem;font-weight:600;color:rgba(255,255,255,0.5);margin-top:12px;text-transform:uppercase;letter-spacing:0.08em;}' +
+    '.slide-detail{font-size:0.85rem;color:rgba(255,255,255,0.35);margin-top:16px;}' +
+    '.slide-big{font-size:2rem;font-weight:800;color:#fff;line-height:1.3;max-width:720px;}' +
+    '.slide-sub{font-size:0.85rem;color:rgba(255,255,255,0.4);margin-top:8px;}' +
+    '.slide-badge{display:inline-block;font-size:0.6rem;font-weight:900;letter-spacing:0.14em;text-transform:uppercase;padding:4px 12px;border-radius:99px;margin-bottom:20px;}' +
+    '.slide-question{font-size:1.6rem;font-weight:800;color:#fff;line-height:1.4;max-width:720px;}' +
+    '.progress{position:fixed;bottom:0;left:0;height:3px;background:#A78BFA;transition:width 0.3s ease;z-index:10;}' +
+    '.hint{position:fixed;bottom:16px;right:20px;font-size:0.6rem;color:rgba(255,255,255,0.2);letter-spacing:0.08em;text-transform:uppercase;}' +
+    '.nav-dots{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:6px;}' +
+    '.dot-nav{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.2);transition:background 0.3s;}' +
+    '.dot-nav.on{background:rgba(255,255,255,0.7);}' +
+    '</style></head><body>' +
+    '<div class="deck" id="deck">' + slideHTML + '</div>' +
+    '<div class="progress" id="prog"></div>' +
+    '<div class="nav-dots" id="dots"></div>' +
+    '<div class="hint">click or press &rarr; to advance</div>' +
+    '<script>' +
+    'var slides=document.querySelectorAll(".slide");' +
+    'var total=slides.length;var cur=0;' +
+    'var prog=document.getElementById("prog");' +
+    'var dotsEl=document.getElementById("dots");' +
+    'slides.forEach(function(s,i){' +
+    '  var bg=s.getAttribute("data-bg");' +
+    '  if(bg)s.style.background=bg;' +
+    '  var d=document.createElement("div");' +
+    '  d.className="dot-nav";dotsEl.appendChild(d);' +
+    '});' +
+    'function show(n){' +
+    '  slides[cur].classList.remove("active");' +
+    '  dotsEl.children[cur].classList.remove("on");' +
+    '  cur=n;' +
+    '  slides[cur].classList.add("active");' +
+    '  dotsEl.children[cur].classList.add("on");' +
+    '  prog.style.width=((cur+1)/total*100)+"%";' +
+    '  clearInterval(timer);timer=setInterval(advance,5000);' +
+    '}' +
+    'function advance(){show((cur+1)%total);}' +
+    'var timer=setInterval(advance,5000);' +
+    'show(0);' +
+    'document.addEventListener("click",advance);' +
+    'document.addEventListener("keydown",function(e){if(e.key==="ArrowRight"||e.key===" ")advance();if(e.key==="ArrowLeft")show((cur-1+total)%total);});' +
+    '<\/script>' +
+    '</body></html>';
+
+  var a = document.createElement('a');
+  a.href = 'data:text/html;charset=utf-8,' + encodeURIComponent(doc);
+  a.download = 'meeting-wrapped-' + Date.now() + '.html';
   a.click();
 };
 

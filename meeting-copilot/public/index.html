@@ -49,6 +49,13 @@
         <option value="60">60 seconds</option>
       </select>
     </div>
+    <div class="sp-field">
+      <label class="sp-label">Mode</label>
+      <select class="sp-select" id="prepmode-select">
+        <option value="false" selected>Meeting Assistant — questions to ask</option>
+        <option value="true">Speech Prep — audience will ask you</option>
+      </select>
+    </div>
     <button class="sp-save" onclick="saveSettings()">Save</button>
   </div>
   <div class="server-key-notice" id="server-key-notice" style="display:none">
@@ -95,6 +102,7 @@
   <div class="mode-tabs">
     <button class="mode-tab active" id="tab-paste" onclick="switchMode('paste')">&#128203; Paste Transcript</button>
     <button class="mode-tab" id="tab-voice" onclick="switchMode('voice')">&#127908; Live Voice</button>
+    <button class="mode-tab" id="tab-fullaudio" onclick="switchMode('fullaudio')">&#128266; Full Audio</button>
   </div>
   <div class="mode-compat">Works with Google Meet &middot; Zoom &middot; Microsoft Teams &middot; Slack Huddles</div>
 
@@ -114,6 +122,43 @@
     </div>
     <div class="no-speech-banner" id="no-speech-banner" style="display:none">
       Voice capture requires Chrome or Edge. Switch to Paste Transcript mode above.
+    </div>
+  </section>
+
+  <section class="fullaudio-section hidden" id="fullaudio-section">
+    <div class="fa-guide" id="fa-guide">
+      <div class="fa-guide-title">Full Audio Setup</div>
+      <div class="fa-guide-sub">Capture all participants — one-time install required</div>
+      <div class="fa-steps">
+        <div class="fa-platform" id="fa-mac">
+          <div class="fa-platform-label">Mac</div>
+          <ol class="fa-ol">
+            <li>Download <strong>BlackHole</strong> (free) from existential.audio/blackhole</li>
+            <li>Open <strong>Audio MIDI Setup</strong> &rarr; create a Multi-Output Device combining your speakers + BlackHole</li>
+            <li>In <strong>System Settings &rarr; Sound</strong>, set BlackHole as the Input device</li>
+            <li>In your meeting app (Meet/Zoom/Teams), use your normal microphone — your system will mix everything</li>
+          </ol>
+        </div>
+        <div class="fa-platform" id="fa-win">
+          <div class="fa-platform-label">Windows</div>
+          <ol class="fa-ol">
+            <li>Download <strong>VoiceMeeter Banana</strong> (free) from vb-audio.com</li>
+            <li>Set VoiceMeeter Output as your default Windows recording device</li>
+            <li>In VoiceMeeter, route both your mic and system audio to the virtual output</li>
+            <li>Meeting Copilot will now hear all participants through the virtual device</li>
+          </ol>
+        </div>
+      </div>
+      <button class="fa-confirm-btn" onclick="confirmFullAudioSetup()">&#10003; Setup complete — start capturing</button>
+    </div>
+    <div class="fa-active hidden" id="fa-active">
+      <div class="voice-bar">
+        <div class="voice-waves" id="fa-waves">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="voice-interim" id="fa-interim">Full audio capture active — hearing all participants</div>
+      </div>
+      <div class="fa-note">All participants being captured via virtual audio device</div>
     </div>
   </section>
 
@@ -155,6 +200,7 @@
 <footer class="bottom-bar">
   <button class="start-btn" id="start-btn" onclick="startBtnClick()">&#9654; Start Listening</button>
   <button class="export-btn" id="export-btn" onclick="exportNotes()" disabled>&#8595; Export Notes</button>
+  <button class="wrapped-btn" id="wrapped-btn" onclick="generateWrapped()" disabled>&#127916; Wrapped</button>
 </footer>
 
 <div class="focus-overlay" id="focus-overlay">
