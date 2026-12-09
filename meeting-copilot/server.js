@@ -122,6 +122,24 @@ Return JSON only, no explanation, no markdown:
   "changed": true
 }`;
 
+const SUMMARY_PROMPT = `You are writing the executive summary section of a meeting intelligence brief.
+
+Based on the transcript and questions surfaced, write a 4-5 sentence executive summary.
+Cover: what was discussed, the key decision or most important moment, the main gap or risk that surfaced, and what needs to happen next.
+
+Write in past tense, third person, professional but not stilted. Concise. No bullet points, no headers — clean prose only.
+
+Return JSON only: { "summary": "..." }`;
+
+const PREP_SUMMARY_PROMPT = `You are writing the assessment section of a speech prep report.
+
+Based on the remarks and anticipated audience questions surfaced, write a 3-4 sentence prep assessment.
+Cover: what the speaker addressed and their overall posture, their strongest ground, the biggest gap or risk the audience will likely notice, and the one thing to strengthen before going on stage.
+
+Write in second person ("You covered...", "Your strongest area..."), professional coach tone. No bullet points, no headers — clean prose only.
+
+Return JSON only: { "summary": "..." }`;
+
 // ── Extension session state ────────────────────────────────────────────────
 let extState = { connected: false, platform: null, lastPing: 0 };
 let sessionTranscript = '';
@@ -230,6 +248,58 @@ app.post('/api/suggest', async (req, res) => {
   } catch (err) {
     console.error('API error:', err.message);
     return res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/summarize', async (req, res) => {
+  const { transcript, questions, nextMove, prepMode } = req.body;
+
+  let resolvedKey = process.env.ANTHROPIC_API_KEY;
+  let baseUrl = 'https://api.anthropic.com';
+  if (!resolvedKey && hasGatewayAccess()) {
+    resolvedKey = getGatewayKey();
+    baseUrl = SF_GATEWAY_URL;
+  }
+  if (!resolvedKey) return res.status(401).json({ error: 'No API key' });
+
+  if (!transcript || transcript.trim().split(/\s+/).length < 20) {
+    return res.json({ summary: null });
+  }
+
+  const parts = [];
+  if (questions && questions.length) {
+    parts.push('Questions surfaced:\n' + questions.map(q => `[${q.type}] ${q.question}`).join('\n'));
+  }
+  if (nextMove) parts.push('Next move: ' + nextMove);
+  parts.push('Transcript:\n' + transcript.trim().slice(0, 3000));
+
+  try {
+    const response = await fetch(`${baseUrl}/v1/messages`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': resolvedKey,
+        'anthropic-version': '2023-06-01'
+      },
+      body: JSON.stringify({
+        model: DEFAULT_MODEL,
+        max_tokens: 300,
+        system: prepMode ? PREP_SUMMARY_PROMPT : SUMMARY_PROMPT,
+        messages: [{ role: 'user', content: parts.join('\n\n') }]
+      })
+    });
+
+    if (!response.ok) return res.json({ summary: null });
+
+    const data = await response.json();
+    const text = (data.content?.[0]?.text || '').trim();
+    const match = text.match(/\{[\s\S]*\}/);
+    if (!match) return res.json({ summary: null });
+
+    const parsed = JSON.parse(match[0]);
+    return res.json({ summary: parsed.summary || null });
+  } catch (err) {
+    return res.json({ summary: null });
   }
 });
 

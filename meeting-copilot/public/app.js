@@ -695,7 +695,11 @@ function updateSessionTime(){
 }
 
 // ── Export ─────────────────────────────────────────────────────────────────
-window.exportNotes = function(){
+window.exportNotes = async function(){
+  var exportBtn = document.getElementById('export-btn');
+  var origText = exportBtn ? exportBtn.textContent : '';
+  if(exportBtn){ exportBtn.textContent = 'Generating…'; exportBtn.disabled = true; }
+
   var now = new Date();
   var dateStr = now.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
   var timeStr = now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
@@ -704,69 +708,122 @@ window.exportNotes = function(){
   var skipped = questionHistory.filter(function(q){ return q.status === 'skip'; });
   var txText = finalTranscript.trim();
   var words = txText.split(/\s+/).filter(Boolean).length;
-
   var nmAction = document.getElementById('nm-action') ? document.getElementById('nm-action').textContent : '';
   var nmContext = document.getElementById('nm-context') ? document.getElementById('nm-context').textContent : '';
+  var durEl = document.getElementById('session-time');
+  var dur = durEl ? (durEl.textContent || '00:00') : '00:00';
+  var allSurfaced = questionHistory.length;
 
-  var typeColors = {GAP:'#60A5FA',DECISION:'#F59E0B',RISK:'#F87171',CLARIFY:'#A78BFA','FOLLOW-UP':'#34D399'};
+  var summary = null;
+  try {
+    var sumRes = await fetch('/api/summarize', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ transcript: txText, questions: questionHistory, nextMove: nmAction, prepMode: prepMode })
+    });
+    var sumData = await sumRes.json();
+    summary = sumData.summary || null;
+  } catch(e){}
 
-  function badge(type){
+  if(exportBtn){ exportBtn.textContent = origText; exportBtn.disabled = false; }
+
+  var typeColors = {GAP:'#60A5FA',DECISION:'#F59E0B',RISK:'#F87171',CLARIFY:'#A78BFA','FOLLOW-UP':'#34D399',PROBE:'#FB923C'};
+  var accent     = prepMode ? '#F59E0B' : '#A78BFA';
+  var nmColor    = prepMode ? '#FB923C' : '#E879F9';
+  var nmBg       = prepMode ? 'linear-gradient(135deg,#FFFBEB,#FEF3C7)' : 'linear-gradient(135deg,#FDF4FF,#F5F3FF)';
+  var nmBorderC  = prepMode ? '#FDE68A' : '#E8D5FF';
+
+  var reportType   = prepMode ? 'Speech Prep Report' : 'Meeting Brief';
+  var titleText    = ctx || (prepMode ? 'Speech Prep Session' : 'Meeting Brief');
+  var summaryLabel = prepMode ? 'Prep Assessment' : 'Executive Summary';
+  var nmLabel      = prepMode ? '&#9654; Before the Stage' : '&#9654; Next Move';
+  var usedLabel    = prepMode ? 'Questions Addressed' : 'Questions Asked';
+  var skippedLabel = prepMode ? 'Still Open' : 'Questions Noted';
+
+  var s1n = prepMode ? words.toLocaleString() : dur;
+  var s1l = prepMode ? 'Words Practiced' : 'Duration';
+  var s2n = allSurfaced.toString();
+  var s2l = 'Questions Surfaced';
+  var s3n = used.length.toString();
+  var s3l = prepMode ? 'Addressed' : 'Asked';
+  var s4n = prepMode ? String(allSurfaced - used.length) : skipped.length.toString();
+  var s4l = prepMode ? 'Still Open' : 'Passed On';
+
+  function qBadge(type){
     var c = typeColors[type] || '#A78BFA';
-    return '<span style="display:inline-block;font-size:7pt;font-weight:900;letter-spacing:0.1em;text-transform:uppercase;padding:2px 9px;border-radius:99px;background:' + c + '22;color:' + c + ';border:1px solid ' + c + '44;margin-bottom:8px;">' + type + '</span>';
+    return '<span style="display:inline-block;font-size:6.5pt;font-weight:900;letter-spacing:0.1em;text-transform:uppercase;padding:3px 10px;border-radius:99px;background:' + c + '22;color:' + c + ';border:1px solid ' + c + '44;margin-bottom:10px;">' + type + '</span>';
   }
 
   var usedCards = '';
   used.forEach(function(q){
-    usedCards += '<div style="padding:18px 20px;margin-bottom:12px;background:#F9F8FF;border:1px solid #E8E5FF;border-left:3px solid ' + (typeColors[q.type]||'#A78BFA') + ';border-radius:10px;">' +
-      badge(q.type) +
-      '<div style="font-size:13pt;font-weight:700;color:#1A1040;line-height:1.4;margin-bottom:8px;">' + q.question + '</div>' +
-      '<div style="font-size:8.5pt;color:#6B6080;padding-left:12px;border-left:2px solid #E0D9FF;">' + q.why + '</div>' +
-      '</div>';
+    var c = typeColors[q.type] || '#A78BFA';
+    var quoteBlock = q.quote ? '<div style="font-size:8pt;color:#9B8EC4;font-style:italic;margin-top:8px;padding:6px 12px;background:#F9F7FF;border-radius:6px;">&ldquo;' + q.quote + '&rdquo;</div>' : '';
+    usedCards += '<div style="padding:20px 24px;border:1px solid #EDE9FF;border-left:3px solid ' + c + ';border-radius:12px;margin-bottom:12px;">' +
+      qBadge(q.type) +
+      '<div style="font-size:12pt;font-weight:700;color:#0F0A23;line-height:1.4;margin-bottom:8px;">' + q.question + '</div>' +
+      '<div style="font-size:8.5pt;color:#6B6080;padding-left:14px;border-left:2px solid #EDE9FF;line-height:1.5;">' + q.why + '</div>' +
+      quoteBlock + '</div>';
   });
 
   var skippedCards = '';
   skipped.forEach(function(q){
-    skippedCards += '<div style="padding:10px 14px;margin-bottom:6px;border:1px solid #EEE;border-radius:8px;opacity:0.65;">' +
-      badge(q.type) +
-      '<div style="font-size:9pt;font-weight:600;color:#6B6080;">' + q.question + '</div>' +
+    var c = typeColors[q.type] || '#A78BFA';
+    skippedCards += '<div style="padding:12px 16px;border:1px solid #F0EEF8;border-radius:8px;display:flex;align-items:center;gap:12px;opacity:0.65;margin-bottom:8px;">' +
+      '<span style="font-size:6pt;font-weight:900;letter-spacing:0.08em;text-transform:uppercase;padding:2px 8px;border-radius:99px;background:' + c + '22;color:' + c + ';border:1px solid ' + c + '44;white-space:nowrap;">' + q.type + '</span>' +
+      '<span style="font-size:9pt;font-weight:600;color:#3D3060;">' + q.question + '</span>' +
       '</div>';
   });
 
-  var nmBlock = nmAction ? '<div style="margin:32px 0;padding:22px 24px;background:linear-gradient(135deg,#FDF4FF,#F5F3FF);border:1px solid #E8D5FF;border-left:4px solid #E879F9;border-radius:12px;">' +
-    '<div style="font-size:7pt;font-weight:900;letter-spacing:0.14em;text-transform:uppercase;color:#E879F9;margin-bottom:10px;">&#9654; Next Move</div>' +
-    '<div style="font-size:14pt;font-weight:800;color:#1A1040;line-height:1.4;margin-bottom:8px;">' + nmAction + '</div>' +
-    '<div style="font-size:8.5pt;color:#6B6080;">' + nmContext + '</div>' +
+  var summaryBlock = summary ?
+    '<div style="font-size:7pt;font-weight:900;letter-spacing:0.14em;text-transform:uppercase;color:#9B8EC4;margin:32px 0 14px;">' + summaryLabel + '</div>' +
+    '<div style="padding:24px 28px;background:#F9F7FF;border:1px solid #EDE9FF;border-left:3px solid ' + accent + ';border-radius:12px;font-size:10.5pt;color:#2D2060;line-height:1.8;margin-bottom:8px;">' + summary + '</div>' : '';
+
+  var nmBlock = nmAction ?
+    '<div style="padding:24px 28px;background:' + nmBg + ';border:1px solid ' + nmBorderC + ';border-left:4px solid ' + nmColor + ';border-radius:12px;margin:32px 0;">' +
+    '<div style="font-size:7pt;font-weight:900;letter-spacing:0.14em;text-transform:uppercase;color:' + nmColor + ';margin-bottom:10px;">' + nmLabel + '</div>' +
+    '<div style="font-size:14pt;font-weight:800;color:#0F0A23;line-height:1.4;margin-bottom:8px;">' + nmAction + '</div>' +
+    (nmContext ? '<div style="font-size:8.5pt;color:#6B6080;">' + nmContext + '</div>' : '') +
     '</div>' : '';
 
-  var ctxBlock = ctx ? '<div style="margin-bottom:24px;padding:14px 16px;background:#F5F4FF;border-radius:8px;border:1px solid #E8E5FF;"><div style="font-size:7.5pt;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9B8EC4;margin-bottom:6px;">Meeting Context</div><div style="font-size:9pt;color:#3D3060;line-height:1.6;">' + ctx + '</div></div>' : '';
-
-  var html = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Meeting Brief</title>' +
+  var html = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>' + reportType + '</title>' +
     '<link rel="preconnect" href="https://fonts.googleapis.com">' +
     '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">' +
-    '<style>*{box-sizing:border-box;margin:0;padding:0;}body{font-family:Inter,system-ui,sans-serif;background:#FAFAFA;color:#1A1040;padding:40px 24px;}' +
-    '.page{max-width:780px;margin:0 auto;background:#fff;border-radius:16px;padding:48px;box-shadow:0 4px 40px rgba(100,80,200,0.08);}' +
-    '@media print{body{background:#fff;padding:0;}.page{box-shadow:none;border-radius:0;padding:32px;}}' +
-    'h1{font-size:22pt;font-weight:800;color:#1A1040;letter-spacing:-0.02em;margin-bottom:6px;}' +
-    '.section-label{font-size:7.5pt;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:#9B8EC4;margin:28px 0 14px;}' +
+    '<style>*{box-sizing:border-box;margin:0;padding:0;}' +
+    'body{font-family:Inter,system-ui,sans-serif;background:#F4F3FC;color:#0F0A23;padding:48px 24px;}' +
+    '.page{max-width:920px;margin:0 auto;background:#fff;border-radius:16px;padding:56px 64px;box-shadow:0 4px 60px rgba(80,60,180,0.07);}' +
+    '@media print{body{background:#fff;padding:0;}.page{box-shadow:none;border-radius:0;padding:40px 48px;}}' +
+    '.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:36px;}' +
+    '.stat{padding:16px 18px;background:#F9F7FF;border:1px solid #EDE9FF;border-radius:10px;}' +
+    '.sn{font-size:18pt;font-weight:900;color:#0F0A23;letter-spacing:-0.02em;line-height:1;margin-bottom:4px;}' +
+    '.sl{font-size:7pt;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#9B8EC4;}' +
     'hr{border:none;border-top:1px solid #EDE9FF;margin:28px 0;}' +
-    '.tx{font-size:8pt;color:#6B6080;line-height:1.9;white-space:pre-wrap;padding:16px;background:#F9F8FF;border-radius:8px;border:1px solid #EDE9FF;max-height:300px;overflow:auto;}' +
+    '.footer{margin-top:40px;padding-top:20px;border-top:1px solid #EDE9FF;display:flex;justify-content:space-between;align-items:center;}' +
     '</style></head><body><div class="page">' +
-    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;padding-bottom:20px;border-bottom:2px solid #EDE9FF;">' +
-    '<div><div style="font-size:7.5pt;font-weight:900;letter-spacing:0.14em;text-transform:uppercase;color:#A78BFA;margin-bottom:6px;">Meeting Copilot</div>' +
-    '<h1>Meeting Brief</h1>' +
-    '<div style="font-size:8.5pt;color:#9B8EC4;margin-top:4px;">' + dateStr + ' &middot; ' + timeStr + '</div></div>' +
-    '<div style="text-align:right;font-size:7.5pt;color:#C4BCE0;text-transform:uppercase;letter-spacing:0.08em;font-weight:700;">Confidential</div>' +
+    '<div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:36px;padding-bottom:28px;border-bottom:1.5px solid #EDE9FF;">' +
+    '<div><div style="font-size:7pt;font-weight:900;letter-spacing:0.18em;text-transform:uppercase;color:' + accent + ';margin-bottom:10px;">Meeting Copilot &nbsp;·&nbsp; ' + reportType + '</div>' +
+    '<div style="font-size:24pt;font-weight:900;color:#0F0A23;letter-spacing:-0.02em;line-height:1.15;margin-bottom:8px;max-width:600px;">' + (titleText.length > 70 ? titleText.slice(0,70)+'…' : titleText) + '</div>' +
+    '<div style="font-size:8.5pt;color:#9B8EC4;">' + dateStr + ' &nbsp;·&nbsp; ' + timeStr + '</div></div>' +
+    '<div style="font-size:7.5pt;color:#C4BCE0;text-transform:uppercase;letter-spacing:0.08em;font-weight:700;padding-top:4px;">Confidential</div>' +
     '</div>' +
-    ctxBlock +
+    '<div class="stats">' +
+    '<div class="stat"><div class="sn">' + s1n + '</div><div class="sl">' + s1l + '</div></div>' +
+    '<div class="stat"><div class="sn">' + s2n + '</div><div class="sl">' + s2l + '</div></div>' +
+    '<div class="stat"><div class="sn">' + s3n + '</div><div class="sl">' + s3l + '</div></div>' +
+    '<div class="stat"><div class="sn">' + s4n + '</div><div class="sl">' + s4l + '</div></div>' +
+    '</div>' +
+    summaryBlock +
     nmBlock +
-    (used.length ? '<div class="section-label">Questions Asked (' + used.length + ')</div>' + usedCards : '') +
-    (skipped.length ? '<hr><div class="section-label">Questions Noted (' + skipped.length + ')</div>' + skippedCards : '') +
-    (txText ? '<hr><div class="section-label">Session Transcript &middot; ' + words + ' words</div><div class="tx">' + txText + '</div>' : '') +
+    (used.length ? '<div style="font-size:7pt;font-weight:900;letter-spacing:0.14em;text-transform:uppercase;color:#9B8EC4;margin:32px 0 14px;">' + usedLabel + ' (' + used.length + ')</div>' + usedCards : '') +
+    (skipped.length ? '<hr><div style="font-size:7pt;font-weight:900;letter-spacing:0.14em;text-transform:uppercase;color:#9B8EC4;margin:32px 0 14px;">' + skippedLabel + ' (' + skipped.length + ')</div>' + skippedCards : '') +
+    '<div class="footer">' +
+    '<div style="font-size:7pt;font-weight:900;letter-spacing:0.14em;text-transform:uppercase;color:#C4BCE0;">Meeting Copilot</div>' +
+    '<div style="font-size:7pt;color:#C4BCE0;">Full transcript: ' + words.toLocaleString() + ' words captured &nbsp;·&nbsp; ' + (prepMode ? 'Speech Prep' : 'Meeting') + ' session</div>' +
+    '</div>' +
     '</div></body></html>';
 
   var a = document.createElement('a');
   a.href = 'data:text/html;charset=utf-8,' + encodeURIComponent(html);
-  a.download = 'meeting-brief-' + Date.now() + '.html';
+  a.download = (prepMode ? 'speech-prep-brief-' : 'meeting-brief-') + Date.now() + '.html';
   a.click();
 };
 
