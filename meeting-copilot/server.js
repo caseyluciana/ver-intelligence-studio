@@ -99,6 +99,9 @@ Question types:
 
 Also identify the single most important thing the speaker should address or strengthen before they go on stage. This is not a question — it is a directive.
 
+- Set "changed" to true if new anticipated questions emerged or the content moved meaningfully. Set "changed" to false only if the exact same questions are still the most relevant. When in doubt, return true.
+- For the first analysis of any session, always set "changed" to true.
+
 Return JSON only, no explanation, no markdown:
 {
   "suggestions": [

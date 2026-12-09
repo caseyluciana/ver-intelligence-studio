@@ -98,6 +98,7 @@ function loadSettings(){
   document.getElementById('model-select').value = model;
   document.getElementById('interval-select').value = interval;
   prepMode = localStorage.getItem('mc-prepmode') === 'true';
+  applyPrepSkin(prepMode);
   var ps = document.getElementById('prepmode-select');
   if(ps) ps.value = String(prepMode);
 }
@@ -109,6 +110,7 @@ window.saveSettings = function(){
   localStorage.setItem('mc-interval', interval);
   prepMode = document.getElementById('prepmode-select').value === 'true';
   localStorage.setItem('mc-prepmode', String(prepMode));
+  applyPrepSkin(prepMode);
   var hint = document.getElementById('sp-hint');
   hint.textContent = 'Saved.';
   hint.style.color = 'var(--listening)';
@@ -379,12 +381,12 @@ function buildCard(s, id, isHistory){
 
     var usedBtn = document.createElement('button');
     usedBtn.className = 'q-btn q-used';
-    usedBtn.textContent = '✓ Used';
+    usedBtn.textContent = prepMode ? '✓ Covered' : '✓ Used';
     usedBtn.onclick = (function(qid){ return function(){ markQuestion(qid, 'used'); }; })(id);
 
     var skipBtn = document.createElement('button');
     skipBtn.className = 'q-btn q-skip';
-    skipBtn.textContent = '✕ Skip';
+    skipBtn.textContent = prepMode ? '⚠ Prep more' : '✕ Skip';
     skipBtn.onclick = (function(qid){ return function(){ markQuestion(qid, 'skip'); }; })(id);
 
     var copyBtn = document.createElement('button');
@@ -537,6 +539,23 @@ window.switchMode = function(mode){
     }
   }
 };
+
+function applyPrepSkin(isPrep){
+  var ind = document.getElementById('prep-indicator');
+  var ah = document.getElementById('prep-audience-header');
+  var emptyText = document.getElementById('qz-empty-text');
+  var emptySub = document.getElementById('qz-empty-sub');
+  var nmLabel = document.getElementById('nm-label');
+  if(ind) ind.classList.toggle('show', isPrep);
+  if(ah) ah.classList.toggle('show', isPrep);
+  if(emptyText) emptyText.textContent = isPrep
+    ? 'Talk through your remarks'
+    : 'Listening for the right moment to ask';
+  if(emptySub) emptySub.textContent = isPrep
+    ? 'We\'ll flag what your audience will ask'
+    : 'Questions surface only when worth asking';
+  if(nmLabel) nmLabel.textContent = isPrep ? 'Before the Stage' : 'Next Move';
+}
 
 // ── Extension integration ─────────────────────────────────────────────────
 async function checkExtension(){
@@ -760,76 +779,8 @@ window.confirmFullAudioSetup = function(){
 };
 
 // ── Meeting Wrapped ────────────────────────────────────────────────────────
-window.generateWrapped = function(){
-  var now = new Date();
-  var dateStr = now.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
-  var ctx = (document.getElementById('meeting-context')||{}).value||'';
-  var used = questionHistory.filter(function(q){return q.status==='used';});
-  var skipped = questionHistory.filter(function(q){return q.status==='skip';});
-  var total = questionHistory.length;
-  var txText = finalTranscript.trim();
-  var words = txText.split(/\s+/).filter(Boolean).length;
-  var nmAction = '';
-  var nmEl = document.getElementById('nm-action');
-  if(nmEl) nmAction = nmEl.textContent||'';
-  var topQ = used.length ? used[0] : (questionHistory.length ? questionHistory[0] : null);
-  var durEl = document.getElementById('session-time');
-  var dur = durEl ? durEl.textContent : '00:00';
-
-  var typeColors = {GAP:'#60A5FA',DECISION:'#F59E0B',RISK:'#F87171',CLARIFY:'#A78BFA','FOLLOW-UP':'#34D399',PROBE:'#FB923C'};
-  var topQColor = topQ ? (typeColors[topQ.type]||'#A78BFA') : '#A78BFA';
-
-  var slides = [
-    '<div class="slide" data-bg="linear-gradient(135deg,#13132A 0%,#1C1C3C 100%)">' +
-    '<div class="slide-brand">Meeting Copilot</div>' +
-    '<div class="slide-eyebrow">Your meeting, wrapped.</div>' +
-    '<div class="slide-big" style="font-size:2.8rem;margin:24px 0;">' + (ctx.trim() ? ctx.trim().split(' ').slice(0,6).join(' ') + (ctx.trim().split(' ').length > 6 ? '...' : '') : 'Here\'s how it went') + '</div>' +
-    '<div class="slide-sub">' + dateStr + '</div>' +
-    '</div>',
-
-    '<div class="slide" data-bg="linear-gradient(135deg,#1C1040 0%,#2D1B69 100%)">' +
-    '<div class="slide-eyebrow">Time in the room</div>' +
-    '<div class="slide-num">' + dur + '</div>' +
-    '<div class="slide-label">session duration</div>' +
-    '</div>',
-
-    '<div class="slide" data-bg="linear-gradient(135deg,#0D1B3E 0%,#1E3A5F 100%)">' +
-    '<div class="slide-eyebrow">The conversation generated</div>' +
-    '<div class="slide-num">' + words.toLocaleString() + '</div>' +
-    '<div class="slide-label">words captured</div>' +
-    '</div>',
-
-    '<div class="slide" data-bg="linear-gradient(135deg,#1A0533 0%,#3B0764 100%)">' +
-    '<div class="slide-eyebrow">Surfaces that mattered</div>' +
-    '<div class="slide-num">' + total + '</div>' +
-    '<div class="slide-label">question' + (total !== 1 ? 's' : '') + ' surfaced</div>' +
-    '<div class="slide-detail">' + used.length + ' asked &nbsp;&middot;&nbsp; ' + skipped.length + ' passed on</div>' +
-    '</div>',
-
-    topQ ? (
-    '<div class="slide" data-bg="linear-gradient(135deg,' + topQColor + '22 0%,#13132A 100%)">' +
-    '<div class="slide-eyebrow">Top question of the session</div>' +
-    '<div class="slide-badge" style="background:' + topQColor + '22;color:' + topQColor + ';border:1px solid ' + topQColor + '44;">' + topQ.type + '</div>' +
-    '<div class="slide-question">' + topQ.question + '</div>' +
-    '</div>'
-    ) : null,
-
-    nmAction ? (
-    '<div class="slide" data-bg="linear-gradient(135deg,#2D0A3E 0%,#4A0E6B 100%)">' +
-    '<div class="slide-eyebrow" style="color:#E879F9;">&#9654; Next Move</div>' +
-    '<div class="slide-question" style="font-size:2rem;color:#fff;">' + nmAction + '</div>' +
-    '</div>'
-    ) : null,
-
-    '<div class="slide" data-bg="linear-gradient(135deg,#13132A 0%,#1C1C3C 100%)">' +
-    '<div class="slide-brand">Meeting Copilot</div>' +
-    '<div class="slide-eyebrow" style="margin-top:24px;">Meeting complete.</div>' +
-    '<div class="slide-sub" style="margin-top:16px;opacity:0.4;font-size:0.75rem;">' + dateStr + ' &nbsp;&middot;&nbsp; ' + dur + ' &nbsp;&middot;&nbsp; ' + words.toLocaleString() + ' words</div>' +
-    '</div>'
-  ].filter(Boolean);
-
-  var slideHTML = slides.join('\n');
-
+function buildWrappedDoc(slideArr){
+  var slideHTML = slideArr.join('\n');
   var doc = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<title>Meeting Wrapped</title>' +
@@ -887,9 +838,146 @@ window.generateWrapped = function(){
     'document.addEventListener("keydown",function(e){if(e.key==="ArrowRight"||e.key===" ")advance();if(e.key==="ArrowLeft")show((cur-1+total)%total);});' +
     '<\/script>' +
     '</body></html>';
+  return doc;
+}
+
+window.generateWrapped = function(){
+  var now = new Date();
+  var dateStr = now.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  var ctx = (document.getElementById('meeting-context')||{}).value||'';
+  var used = questionHistory.filter(function(q){return q.status==='used';});
+  var skipped = questionHistory.filter(function(q){return q.status==='skip';});
+  var total = questionHistory.length;
+  var txText = finalTranscript.trim();
+  var words = txText.split(/\s+/).filter(Boolean).length;
+  var nmAction = '';
+  var nmEl = document.getElementById('nm-action');
+  if(nmEl) nmAction = nmEl.textContent||'';
+  var topQ = used.length ? used[0] : (questionHistory.length ? questionHistory[0] : null);
+  var durEl = document.getElementById('session-time');
+  var dur = durEl ? durEl.textContent : '00:00';
+
+  var typeColors = {GAP:'#60A5FA',DECISION:'#F59E0B',RISK:'#F87171',CLARIFY:'#A78BFA','FOLLOW-UP':'#34D399',PROBE:'#FB923C'};
+  var topQColor = topQ ? (typeColors[topQ.type]||'#A78BFA') : '#A78BFA';
+
+  if(prepMode){
+    var gapQs = questionHistory.filter(function(q){return q.type==='GAP';});
+    var probeQs = questionHistory.filter(function(q){return q.type==='PROBE';});
+    var covered = questionHistory.filter(function(q){return q.status==='used';});
+    var topGap = gapQs.length ? gapQs[0] : null;
+    var topProbe = probeQs.length ? probeQs[0] : null;
+
+    var prepSlides = [
+      '<div class="slide" data-bg="linear-gradient(135deg,#1C0A00 0%,#3D1A00 100%)">' +
+      '<div class="slide-brand">Meeting Copilot</div>' +
+      '<div class="slide-eyebrow">Speech Prep Report</div>' +
+      '<div class="slide-big" style="font-size:2.8rem;margin:24px 0;">' + (ctx.trim() ? ctx.trim().split(' ').slice(0,6).join(' ') + (ctx.trim().split(' ').length>6?'...':'') : 'Your practice session') + '</div>' +
+      '<div class="slide-sub">' + dateStr + '</div>' +
+      '</div>',
+
+      '<div class="slide" data-bg="linear-gradient(135deg,#1A0F00 0%,#3B2200 100%)">' +
+      '<div class="slide-eyebrow">Your audience will likely ask</div>' +
+      '<div class="slide-num">' + total + '</div>' +
+      '<div class="slide-label">question' + (total!==1?'s':'') + ' anticipated</div>' +
+      '<div class="slide-detail">' + covered.length + ' you\'ve addressed &nbsp;·&nbsp; ' + (total-covered.length) + ' still open</div>' +
+      '</div>',
+
+      words > 0 ? (
+      '<div class="slide" data-bg="linear-gradient(135deg,#001A0F 0%,#002B1A 100%)">' +
+      '<div class="slide-eyebrow">You spoke</div>' +
+      '<div class="slide-num">' + words.toLocaleString() + '</div>' +
+      '<div class="slide-label">words in this session</div>' +
+      '</div>'
+      ) : null,
+
+      topGap ? (
+      '<div class="slide" data-bg="linear-gradient(135deg,#1A0A0A 0%,#3D1515 100%)">' +
+      '<div class="slide-eyebrow" style="color:#F87171;">Top gap to address</div>' +
+      '<div class="slide-badge" style="background:#F8717122;color:#F87171;border:1px solid #F8717144;">GAP</div>' +
+      '<div class="slide-question">' + topGap.question + '</div>' +
+      '</div>'
+      ) : null,
+
+      topProbe ? (
+      '<div class="slide" data-bg="linear-gradient(135deg,#1A0E00 0%,#3D2200 100%)">' +
+      '<div class="slide-eyebrow" style="color:#FB923C;">They will probe this</div>' +
+      '<div class="slide-badge" style="background:#FB923C22;color:#FB923C;border:1px solid #FB923C44;">PROBE</div>' +
+      '<div class="slide-question">' + topProbe.question + '</div>' +
+      '</div>'
+      ) : null,
+
+      nmAction ? (
+      '<div class="slide" data-bg="linear-gradient(135deg,#1A0A00 0%,#4A2000 100%)">' +
+      '<div class="slide-eyebrow" style="color:#F59E0B;">&#9654; Before the Stage</div>' +
+      '<div class="slide-question" style="font-size:2rem;color:#fff;">' + nmAction + '</div>' +
+      '</div>'
+      ) : null,
+
+      '<div class="slide" data-bg="linear-gradient(135deg,#1C0A00 0%,#3D1A00 100%)">' +
+      '<div class="slide-brand">Meeting Copilot</div>' +
+      '<div class="slide-eyebrow" style="margin-top:24px;">You\'re more ready than you think.</div>' +
+      '<div class="slide-sub" style="margin-top:16px;opacity:0.4;font-size:0.75rem;">' + dateStr + ' &nbsp;·&nbsp; ' + words.toLocaleString() + ' words practiced</div>' +
+      '</div>'
+    ].filter(Boolean);
+
+    var ap = document.createElement('a');
+    ap.href = 'data:text/html;charset=utf-8,' + encodeURIComponent(buildWrappedDoc(prepSlides));
+    ap.download = 'speech-prep-wrapped-' + Date.now() + '.html';
+    ap.click();
+    return;
+  }
+
+  var slides = [
+    '<div class="slide" data-bg="linear-gradient(135deg,#13132A 0%,#1C1C3C 100%)">' +
+    '<div class="slide-brand">Meeting Copilot</div>' +
+    '<div class="slide-eyebrow">Your meeting, wrapped.</div>' +
+    '<div class="slide-big" style="font-size:2.8rem;margin:24px 0;">' + (ctx.trim() ? ctx.trim().split(' ').slice(0,6).join(' ') + (ctx.trim().split(' ').length > 6 ? '...' : '') : 'Here\'s how it went') + '</div>' +
+    '<div class="slide-sub">' + dateStr + '</div>' +
+    '</div>',
+
+    '<div class="slide" data-bg="linear-gradient(135deg,#1C1040 0%,#2D1B69 100%)">' +
+    '<div class="slide-eyebrow">Time in the room</div>' +
+    '<div class="slide-num">' + dur + '</div>' +
+    '<div class="slide-label">session duration</div>' +
+    '</div>',
+
+    '<div class="slide" data-bg="linear-gradient(135deg,#0D1B3E 0%,#1E3A5F 100%)">' +
+    '<div class="slide-eyebrow">The conversation generated</div>' +
+    '<div class="slide-num">' + words.toLocaleString() + '</div>' +
+    '<div class="slide-label">words captured</div>' +
+    '</div>',
+
+    '<div class="slide" data-bg="linear-gradient(135deg,#1A0533 0%,#3B0764 100%)">' +
+    '<div class="slide-eyebrow">Surfaces that mattered</div>' +
+    '<div class="slide-num">' + total + '</div>' +
+    '<div class="slide-label">question' + (total !== 1 ? 's' : '') + ' surfaced</div>' +
+    '<div class="slide-detail">' + used.length + ' asked &nbsp;&middot;&nbsp; ' + skipped.length + ' passed on</div>' +
+    '</div>',
+
+    topQ ? (
+    '<div class="slide" data-bg="linear-gradient(135deg,' + topQColor + '22 0%,#13132A 100%)">' +
+    '<div class="slide-eyebrow">Top question of the session</div>' +
+    '<div class="slide-badge" style="background:' + topQColor + '22;color:' + topQColor + ';border:1px solid ' + topQColor + '44;">' + topQ.type + '</div>' +
+    '<div class="slide-question">' + topQ.question + '</div>' +
+    '</div>'
+    ) : null,
+
+    nmAction ? (
+    '<div class="slide" data-bg="linear-gradient(135deg,#2D0A3E 0%,#4A0E6B 100%)">' +
+    '<div class="slide-eyebrow" style="color:#E879F9;">&#9654; Next Move</div>' +
+    '<div class="slide-question" style="font-size:2rem;color:#fff;">' + nmAction + '</div>' +
+    '</div>'
+    ) : null,
+
+    '<div class="slide" data-bg="linear-gradient(135deg,#13132A 0%,#1C1C3C 100%)">' +
+    '<div class="slide-brand">Meeting Copilot</div>' +
+    '<div class="slide-eyebrow" style="margin-top:24px;">Meeting complete.</div>' +
+    '<div class="slide-sub" style="margin-top:16px;opacity:0.4;font-size:0.75rem;">' + dateStr + ' &nbsp;&middot;&nbsp; ' + dur + ' &nbsp;&middot;&nbsp; ' + words.toLocaleString() + ' words</div>' +
+    '</div>'
+  ].filter(Boolean);
 
   var a = document.createElement('a');
-  a.href = 'data:text/html;charset=utf-8,' + encodeURIComponent(doc);
+  a.href = 'data:text/html;charset=utf-8,' + encodeURIComponent(buildWrappedDoc(slides));
   a.download = 'meeting-wrapped-' + Date.now() + '.html';
   a.click();
 };
