@@ -1,16 +1,37 @@
 // Meeting Copilot — Backend
 // npm install && npm start → http://localhost:3000
-// Optional: add ANTHROPIC_API_KEY to a .env file to skip the in-app key prompt
+// Works automatically on any machine with Claude Code (Salesforce) installed
 
 require('dotenv').config();
 const express = require('express');
 const fetch = require('node-fetch');
 const path = require('path');
+const os = require('os');
+const fs = require('fs');
+const { execFileSync } = require('child_process');
 
 const app = express();
 app.use(express.json({ limit: '20kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
+// ── Salesforce Claude Gateway ──────────────────────────────────────────────
+const SF_GATEWAY_URL = 'https://eng-ai-model-gateway.sfproxy.devx-preprod.aws-esvc1-useast2.aws.sfdc.cl';
+const SF_MANAGER = path.join(os.homedir(), '.aisuite', 'bin', process.platform === 'win32' ? 'manager.exe' : 'manager');
+const DEFAULT_MODEL = 'global.anthropic.claude-sonnet-4-6';
+
+function hasGatewayAccess() {
+  try { return fs.existsSync(SF_MANAGER); } catch(e) { return false; }
+}
+
+function getGatewayKey() {
+  try {
+    return execFileSync(SF_MANAGER, ['gateway-key'], { encoding: 'utf8', timeout: 5000 }).trim();
+  } catch(e) {
+    return null;
+  }
+}
+
+// ── System Prompt ──────────────────────────────────────────────────────────
 const SYSTEM_PROMPT = `You are a silent expert advisor listening to an executive meeting in real time.
 
 Your only job: identify the 1-2 most important questions worth asking RIGHT NOW.
@@ -47,17 +68,31 @@ Return JSON only, no explanation, no markdown:
   }
 }`;
 
+// ── Routes ─────────────────────────────────────────────────────────────────
 app.get('/api/config', (req, res) => {
-  res.json({ serverKeyConfigured: !!process.env.ANTHROPIC_API_KEY });
+  const hasEnvKey = !!process.env.ANTHROPIC_API_KEY;
+  const hasGateway = hasGatewayAccess();
+  res.json({
+    serverKeyConfigured: hasEnvKey || hasGateway,
+    mode: hasEnvKey ? 'env' : hasGateway ? 'gateway' : 'none'
+  });
 });
 
 app.post('/api/suggest', async (req, res) => {
-  const { transcript, context, history, apiKey, model } = req.body;
-  const resolvedKey = process.env.ANTHROPIC_API_KEY || apiKey;
+  const { transcript, context, history, model } = req.body;
 
-  if (!resolvedKey || !resolvedKey.startsWith('sk-ant')) {
-    return res.status(400).json({ error: 'Valid Anthropic API key required (starts with sk-ant-)' });
+  let resolvedKey = process.env.ANTHROPIC_API_KEY;
+  let baseUrl = 'https://api.anthropic.com';
+
+  if (!resolvedKey && hasGatewayAccess()) {
+    resolvedKey = getGatewayKey();
+    baseUrl = SF_GATEWAY_URL;
   }
+
+  if (!resolvedKey) {
+    return res.status(401).json({ error: 'No API key available. Add one to .env or install Claude Code.' });
+  }
+
   if (!transcript || transcript.trim().split(/\s+/).length < 15) {
     return res.json({ suggestions: [] });
   }
@@ -67,8 +102,10 @@ app.post('/api/suggest', async (req, res) => {
   if (history && history.trim()) parts.push(`Earlier in the meeting:\n${history.trim()}`);
   parts.push(`Latest transcript:\n${transcript.trim()}`);
 
+  const resolvedModel = model || DEFAULT_MODEL;
+
   try {
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
+    const response = await fetch(`${baseUrl}/v1/messages`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -76,7 +113,7 @@ app.post('/api/suggest', async (req, res) => {
         'anthropic-version': '2023-06-01'
       },
       body: JSON.stringify({
-        model: model || 'claude-sonnet-5-5',
+        model: resolvedModel,
         max_tokens: 512,
         system: SYSTEM_PROMPT,
         messages: [{ role: 'user', content: parts.join('\n\n') }]
@@ -86,7 +123,7 @@ app.post('/api/suggest', async (req, res) => {
     if (!response.ok) {
       const err = await response.json().catch(() => ({}));
       return res.status(response.status).json({
-        error: err.error?.message || `Anthropic API error ${response.status}`
+        error: err.error?.message || `API error ${response.status}`
       });
     }
 
@@ -96,7 +133,10 @@ app.post('/api/suggest', async (req, res) => {
     if (!match) return res.json({ suggestions: [] });
 
     const parsed = JSON.parse(match[0]);
-    return res.json({ suggestions: Array.isArray(parsed.suggestions) ? parsed.suggestions : [] });
+    return res.json({
+      suggestions: Array.isArray(parsed.suggestions) ? parsed.suggestions : [],
+      nextMove: parsed.nextMove || null
+    });
   } catch (err) {
     console.error('API error:', err.message);
     return res.status(500).json({ error: err.message });
@@ -105,8 +145,13 @@ app.post('/api/suggest', async (req, res) => {
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
+  const gateway = hasGatewayAccess();
+  const envKey = !!process.env.ANTHROPIC_API_KEY;
   console.log('\n  Meeting Copilot');
   console.log('  ───────────────────────────────────');
   console.log(`  Running at \x1b[36mhttp://localhost:${PORT}\x1b[0m`);
-  console.log('  Add your Anthropic API key in app settings\n');
+  if (envKey) console.log('  Auth: \x1b[32m.env API key\x1b[0m');
+  else if (gateway) console.log('  Auth: \x1b[32mSalesforce Claude gateway\x1b[0m');
+  else console.log('  Auth: \x1b[33mNo key configured\x1b[0m');
+  console.log('');
 });
