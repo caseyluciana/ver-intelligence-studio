@@ -50,6 +50,8 @@ Rules:
 - Priority: unresolved decisions > unacknowledged risks > missing critical information > ambiguous statements > threads worth pulling.
 - Never be generic. "Can you elaborate?" is not a valid suggestion. Ground every question in specific content from the transcript.
 - Each suggestion must reference something actually said in the latest transcript.
+- For each suggestion, if a specific phrase or claim in the transcript triggered it, include that exact phrase (3-8 words, verbatim) in the "quote" field. If no single phrase is the clear trigger, omit the quote field.
+- Set "changed" to true if these suggestions represent a meaningful update — the conversation moved, something more important emerged, or a previous question was answered. Set "changed" to false if the same questions are still the best ones and nothing significant has shifted. When in doubt, return true.
 
 Question types:
 - GAP: important information that is missing from the conversation
@@ -66,9 +68,11 @@ Return JSON only, no explanation, no markdown:
     {
       "type": "GAP|DECISION|RISK|CLARIFY|FOLLOW-UP",
       "question": "The exact question to ask, one sentence",
-      "why": "One short phrase: the specific reason this matters right now"
+      "why": "One short phrase: the specific reason this matters right now",
+      "quote": "3-8 exact words copied verbatim from the transcript that prompted this question — omit if nothing specific was said"
     }
   ],
+  "changed": true,
   "nextMove": {
     "action": "One bold sentence: the single most important thing this room needs to do",
     "context": "One short phrase: why this is the critical path right now"
@@ -176,7 +180,8 @@ app.post('/api/suggest', async (req, res) => {
     const parsed = JSON.parse(match[0]);
     return res.json({
       suggestions: Array.isArray(parsed.suggestions) ? parsed.suggestions : [],
-      nextMove: parsed.nextMove || null
+      nextMove: parsed.nextMove || null,
+      changed: parsed.changed !== false
     });
   } catch (err) {
     console.error('API error:', err.message);

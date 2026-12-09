@@ -263,8 +263,12 @@ async function runAnalysis(){
     });
     var data = await res.json();
     if(data.error) throw new Error(data.error);
-    if(data.suggestions && data.suggestions.length > 0){
+    var shouldUpdate = data.changed !== false;
+    if(data.suggestions && data.suggestions.length > 0 && shouldUpdate){
       showSuggestions(data.suggestions);
+    } else if(data.suggestions && data.suggestions.length === 0){
+      // empty suggestions still clears cards
+      showSuggestions([]);
     }
     if(data.nextMove && data.nextMove.action){
       updateNextMove(data.nextMove);
@@ -347,6 +351,20 @@ function buildCard(s, id, isHistory){
     why.className = 'q-why';
     why.textContent = s.why;
 
+    if(s.quote && s.quote.trim()){
+      var quoteEl = document.createElement('div');
+      quoteEl.className = 'q-quote';
+      quoteEl.textContent = s.quote.trim();
+      card.appendChild(badge2);
+      card.appendChild(qText);
+      card.appendChild(why);
+      card.appendChild(quoteEl);
+    } else {
+      card.appendChild(badge2);
+      card.appendChild(qText);
+      card.appendChild(why);
+    }
+
     var actions = document.createElement('div');
     actions.className = 'q-actions';
 
@@ -375,9 +393,6 @@ function buildCard(s, id, isHistory){
     actions.appendChild(skipBtn);
     actions.appendChild(copyBtn);
 
-    card.appendChild(badge2);
-    card.appendChild(qText);
-    card.appendChild(why);
     card.appendChild(actions);
   }
 
