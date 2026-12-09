@@ -23,6 +23,9 @@ var sidebarOpen = false;
 var textModeActive = false;
 var sidebarItems = {};
 var currentMode = 'paste';
+var extensionConnected = false;
+var extPollTimer = null;
+var lastExtWordCount = 0;
 
 // ── Init ───────────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', function(){
@@ -43,6 +46,9 @@ document.addEventListener('DOMContentLoaded', function(){
       analyzeTextMode();
     }
   });
+  checkExtension();
+  setInterval(checkExtension, 10000);
+  setInterval(syncExtTranscript, 4000);
 });
 
 async function checkServerConfig(){
@@ -491,6 +497,51 @@ window.switchMode = function(mode){
   if(vs) vs.classList.toggle('hidden', mode !== 'voice');
   if(mode === 'voice' && !isListening) startListening();
   if(mode === 'paste' && isListening) stopListening();
+};
+
+// ── Extension integration ─────────────────────────────────────────────────
+async function checkExtension(){
+  try{
+    var r = await fetch('/api/status');
+    var data = await r.json();
+    extensionConnected = data.extensionConnected || false;
+    var ind = document.getElementById('ext-indicator');
+    if(extensionConnected){
+      ind.classList.add('show');
+      var pn = document.getElementById('ext-platform-name');
+      if(pn) pn.textContent = data.platform || 'Meeting';
+      var wc = document.getElementById('ext-word-count');
+      if(wc) wc.textContent = (data.transcriptWords || 0) + ' words';
+    } else {
+      ind.classList.remove('show');
+    }
+  } catch(e){ extensionConnected = false; }
+}
+
+async function syncExtTranscript(){
+  if(!extensionConnected) return;
+  try{
+    var r = await fetch('/api/transcript');
+    var data = await r.json();
+    if(data.wordCount > lastExtWordCount){
+      lastExtWordCount = data.wordCount;
+      finalTranscript = data.transcript || '';
+      updateTranscript();
+      scheduleAnalysis();
+      var wc = document.getElementById('ext-word-count');
+      if(wc) wc.textContent = data.wordCount + ' words';
+    }
+  } catch(e){}
+}
+
+window.resetExtSession = function(){
+  fetch('/api/transcript/reset',{method:'POST'}).catch(function(){});
+  finalTranscript = '';
+  lastExtWordCount = 0;
+  lastAnalyzedLength = 0;
+  updateTranscript();
+  var wc = document.getElementById('ext-word-count');
+  if(wc) wc.textContent = '0 words';
 };
 
 window.startBtnClick = function(){

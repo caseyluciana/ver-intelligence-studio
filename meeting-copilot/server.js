@@ -12,6 +12,13 @@ const { execFileSync } = require('child_process');
 
 const app = express();
 app.use(express.json({ limit: '20kb' }));
+app.use((req, res, next) => {
+  res.header('Access-Control-Allow-Origin', '*');
+  res.header('Access-Control-Allow-Headers', 'Content-Type, x-api-key, anthropic-version');
+  res.header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  if (req.method === 'OPTIONS') return res.sendStatus(200);
+  next();
+});
 app.use(express.static(path.join(__dirname, 'public')));
 
 // ── Salesforce Claude Gateway ──────────────────────────────────────────────
@@ -68,7 +75,41 @@ Return JSON only, no explanation, no markdown:
   }
 }`;
 
+// ── Extension session state ────────────────────────────────────────────────
+let extState = { connected: false, platform: null, lastPing: 0 };
+let sessionTranscript = '';
+
 // ── Routes ─────────────────────────────────────────────────────────────────
+app.post('/api/extension-ping', (req, res) => {
+  extState = { connected: true, platform: req.body.platform || 'Meeting', lastPing: Date.now() };
+  res.json({ ok: true });
+});
+
+app.post('/api/ingest', (req, res) => {
+  const { text, platform } = req.body || {};
+  if (text && text.trim()) {
+    sessionTranscript += ' ' + text.trim();
+    extState = { connected: true, platform: platform || extState.platform || 'Meeting', lastPing: Date.now() };
+  }
+  res.json({ ok: true });
+});
+
+app.get('/api/transcript', (req, res) => {
+  const words = sessionTranscript.trim().split(/\s+/).filter(Boolean).length;
+  res.json({ transcript: sessionTranscript, wordCount: words });
+});
+
+app.post('/api/transcript/reset', (req, res) => {
+  sessionTranscript = '';
+  res.json({ ok: true });
+});
+
+app.get('/api/status', (req, res) => {
+  const alive = extState.connected && (Date.now() - extState.lastPing < 15000);
+  const words = sessionTranscript.trim().split(/\s+/).filter(Boolean).length;
+  res.json({ extensionConnected: alive, platform: extState.platform, transcriptWords: words });
+});
+
 app.get('/api/config', (req, res) => {
   const hasEnvKey = !!process.env.ANTHROPIC_API_KEY;
   const hasGateway = hasGatewayAccess();
