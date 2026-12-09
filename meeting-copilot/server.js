@@ -51,6 +51,8 @@ Rules:
 - Never be generic. "Can you elaborate?" is not a valid suggestion. Ground every question in specific content from the transcript.
 - Each suggestion must reference something actually said in the latest transcript.
 - For each suggestion, if a specific phrase or claim in the transcript triggered it, include that exact phrase (3-8 words, verbatim) in the "quote" field. If no single phrase is the clear trigger, omit the quote field.
+- If the transcript identifies who said something, start the question with that person's name ("Dana, what date would you commit to?"). If no clear speaker is known, start with "Anyone,". Never address the question to the user themselves.
+- Sensitive topics: if the discussion involves legal matters, personnel cases, security incidents, unannounced financial results, confidential customer data, or any attendee is marked external — do not ask them to disclose that information. Return a process question ("Who should confirm this?") or return nothing.
 - Set "changed" to true if these suggestions represent a meaningful update — the conversation moved, something more important emerged, or a previous question was answered. Set "changed" to false if the same questions are still the best ones and nothing significant has shifted. When in doubt, return true.
 
 Question types:
