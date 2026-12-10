@@ -303,15 +303,24 @@ app.post('/api/summarize', async (req, res) => {
   }
 });
 
+function openBrowser(url) {
+  const { exec } = require('child_process');
+  if (process.platform === 'win32') exec(`start "" "${url}"`);
+  else if (process.platform === 'darwin') exec(`open "${url}"`);
+  else exec(`xdg-open "${url}"`);
+}
+
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   const gateway = hasGatewayAccess();
   const envKey = !!process.env.ANTHROPIC_API_KEY;
+  const url = `http://localhost:${PORT}`;
   console.log('\n  Meeting Copilot');
   console.log('  ───────────────────────────────────');
-  console.log(`  Running at \x1b[36mhttp://localhost:${PORT}\x1b[0m`);
+  console.log(`  Running at \x1b[36m${url}\x1b[0m`);
   if (envKey) console.log('  Auth: \x1b[32m.env API key\x1b[0m');
   else if (gateway) console.log('  Auth: \x1b[32mSalesforce Claude gateway\x1b[0m');
   else console.log('  Auth: \x1b[33mNo key configured\x1b[0m');
   console.log('');
+  openBrowser(url);
 });
