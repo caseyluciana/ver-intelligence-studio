@@ -68,9 +68,7 @@ body{max-width:1360px;margin:0 auto;padding:0 28px 80px}
 
 /* ── CARD ── */
 .mc{display:flex;flex-direction:column;gap:11px;padding:22px;border-radius:14px;background:var(--sf);border:1px solid var(--bd);text-decoration:none;color:inherit;transition:transform 0.18s,border-color 0.18s,box-shadow 0.18s;position:relative;overflow:hidden}
-.mc::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--acc,var(--vi));opacity:0.45;transition:opacity 0.18s}
-.mc:hover{transform:translateY(-3px);border-color:var(--bb);box-shadow:0 10px 36px rgba(0,0,0,0.35)}
-.mc:hover::after{opacity:1}
+.mc:hover{transform:translateY(-2px);border-color:var(--acc,var(--vi));box-shadow:0 4px 40px color-mix(in srgb,var(--acc,var(--vi)) 22%,transparent),0 8px 24px rgba(0,0,0,0.3)}
 .mc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 .mc-ico{width:42px;height:42px;border-radius:11px;background:var(--icobg,var(--vg));display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
 .mc-badges{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
@@ -90,7 +88,7 @@ body{max-width:1360px;margin:0 auto;padding:0 28px 80px}
 
 /* ── FEATURED CARD (Meeting Copilot) ── */
 .mc.feat{grid-column:1/-1;flex-direction:row;align-items:center;gap:32px;padding:28px 32px;background:linear-gradient(135deg,rgba(192,38,168,0.08) 0%,var(--sf) 55%);border-color:rgba(192,38,168,0.2)}
-.mc.feat:hover{box-shadow:0 12px 48px rgba(192,38,168,0.15)}
+.mc.feat:hover{box-shadow:0 4px 48px color-mix(in srgb,var(--pk) 25%,transparent),0 8px 24px rgba(0,0,0,0.3)}
 .mc.feat .mc-ico{width:64px;height:64px;border-radius:16px;font-size:28px;flex-shrink:0}
 .mc.feat .mc-body{flex:1;display:flex;flex-direction:column;gap:9px;min-width:0}
 .mc.feat .mc-top{margin-bottom:0}
@@ -126,7 +124,7 @@ body{max-width:1360px;margin:0 auto;padding:0 28px 80px}
     </div>
   </div>
   <div class="tb-right">
-    <div class="tb-chip live"><span class="ldot"></span>FY27 Q3 Live</div>
+    <div class="tb-chip live"><span class="ldot"></span><span id="sf-live-chip">Live</span></div>
     <div class="tb-chip" id="today-chip"></div>
     <button class="tb-btn" onclick="toggleTheme()" title="Toggle theme">&#9680;</button>
   </div>
@@ -143,7 +141,7 @@ body{max-width:1360px;margin:0 auto;padding:0 28px 80px}
     <div class="h-stat"><span class="h-dot" style="background:var(--vi)"></span>14 Active Modules</div>
     <div class="h-stat"><span class="h-dot" style="background:var(--lv)"></span>Claude-Powered</div>
     <div class="h-stat"><span class="h-dot" style="background:var(--bl)"></span>DA&amp;O &middot; Salesforce</div>
-    <div class="h-stat"><span class="h-dot" style="background:var(--gd)"></span>FY27 &middot; Q3</div>
+    <div class="h-stat"><span class="h-dot" style="background:var(--gd)"></span><span id="fyq">Current Quarter</span></div>
   </div>
 </div>
 
@@ -325,18 +323,9 @@ body{max-width:1360px;margin:0 auto;padding:0 28px 80px}
       <div class="sect-lbl" style="color:var(--tll)">Operations &amp; Strategy</div>
       <div class="sect-ttl">Team, AI Strategy &amp; Category Intel</div>
     </div>
-    <span class="sect-ct">3 modules</span>
+    <span class="sect-ct">2 modules</span>
   </div>
   <div class="mgrid">
-    <a class="mc" href="../team_portal.html" style="--acc:var(--tl);--icobg:var(--tlg)">
-      <div class="mc-top">
-        <div class="mc-ico">&#128106;</div>
-        <div class="mc-badges"><span class="badge b-live">Live</span><span class="mc-cat">Operations</span></div>
-      </div>
-      <div class="mc-name">Team Portal</div>
-      <div class="mc-desc">VER team briefings, intake management, daily priorities, and Chief of Staff tools for the DA&amp;O operating team.</div>
-      <div class="mc-foot"><span class="mc-cta">Open module <span class="mc-arr">→</span></span><span class="mc-hint">team_portal</span></div>
-    </a>
     <a class="mc" href="../ai_strategy_ops.html" style="--acc:var(--tl);--icobg:var(--tlg)">
       <div class="mc-top">
         <div class="mc-ico">&#129504;</div>
@@ -393,22 +382,38 @@ body{max-width:1360px;margin:0 auto;padding:0 28px 80px}
 <div class="studio-foot">
   <div class="sf-l">
     <strong>Intelligence Studio</strong> &mdash; built for Enterprise &amp; AI Technology &middot; DA&amp;O<br>
-    Powered by Claude &middot; FY27 Q3 &middot; December 2026
+    Powered by Claude &middot; <span id="sf-footer-q"></span>
   </div>
   <div class="sf-tags">
     <span class="ft">Claude-Powered</span>
     <span class="ft">DA&amp;O</span>
-    <span class="ft">FY27</span>
+    <span class="ft" id="sf-footer-tag"></span>
     <span class="ft">Internal Use Only</span>
   </div>
 </div>
 
 <script>
+function getSFQuarter(){
+  var d=new Date(),m=d.getMonth(),y=d.getFullYear(),fy,q;
+  if(m===0){fy=y;q=4;}
+  else{fy=y+1;if(m<=3)q=1;else if(m<=6)q=2;else if(m<=9)q=3;else q=4;}
+  return'FY'+String(fy).slice(2)+' Q'+q;
+}
+
 (function(){
   var months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   var d=new Date();
   var chip=document.getElementById('today-chip');
   if(chip) chip.textContent=months[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear();
+
+  var sfq=getSFQuarter();
+  var lc=document.getElementById('sf-live-chip');if(lc)lc.textContent=sfq+' · Live';
+  var fq=document.getElementById('fyq');if(fq)fq.textContent=sfq;
+  var ff=document.getElementById('sf-footer-q');if(ff)ff.textContent=sfq;
+  var ft=document.getElementById('sf-footer-tag');if(ft)ft.textContent=sfq;
+
+  var saved=localStorage.getItem('is-theme');
+  if(saved) document.documentElement.dataset.theme=saved;
 })();
 
 function toggleTheme(){
@@ -416,11 +421,6 @@ function toggleTheme(){
   html.dataset.theme=html.dataset.theme==='dark'?'light':'dark';
   localStorage.setItem('is-theme',html.dataset.theme);
 }
-
-(function(){
-  var saved=localStorage.getItem('is-theme');
-  if(saved) document.documentElement.dataset.theme=saved;
-})();
 </script>
 </body>
 </html>
