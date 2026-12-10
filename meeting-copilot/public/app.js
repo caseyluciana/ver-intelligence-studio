@@ -925,6 +925,30 @@ window.generateWrapped = function(){
     var topGap = gapQs.length ? gapQs[0] : null;
     var topProbe = probeQs.length ? probeQs[0] : null;
 
+    var readinessPct = total > 0 ? Math.round((covered.length / total) * 100) : 0;
+    var readinessLabel = readinessPct >= 86 ? 'Stage Ready' :
+      readinessPct >= 61 ? 'Strong Foundation' :
+      readinessPct >= 31 ? 'Building Confidence' :
+      readinessPct > 0 ? 'Early Innings' : 'Fresh Territory';
+    var closingLine = readinessPct >= 86 ? 'You\'re ready. Go get them.' :
+      readinessPct >= 61 ? 'One more pass and you\'re there.' :
+      readinessPct >= 31 ? 'The practice is the prep. Keep going.' :
+      'Every rep counts. You\'re building something real.';
+
+    var prepTypeCounts = {};
+    questionHistory.forEach(function(q){ prepTypeCounts[q.type]=(prepTypeCounts[q.type]||0)+1; });
+    var prepTypeEntries = Object.keys(prepTypeCounts).sort(function(a,b){ return prepTypeCounts[b]-prepTypeCounts[a]; });
+    var prepTypeStrip = prepTypeEntries.map(function(t){
+      var c = typeColors[t]||'#A78BFA';
+      return '<span style="display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;background:'+c+'22;color:'+c+';border:1px solid '+c+'44;font-size:0.65rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;margin:4px;">'+t+' '+prepTypeCounts[t]+'</span>';
+    }).join('');
+
+    var unanswered = questionHistory.filter(function(q){return q.status!=='used';});
+    var unansweredTypeCounts = {};
+    unanswered.forEach(function(q){ unansweredTypeCounts[q.type]=(unansweredTypeCounts[q.type]||0)+1; });
+    var strengthenType = Object.keys(unansweredTypeCounts).sort(function(a,b){return unansweredTypeCounts[b]-unansweredTypeCounts[a];})[0]||null;
+    var strengthenColor = strengthenType ? (typeColors[strengthenType]||'#A78BFA') : '#A78BFA';
+
     var prepSlides = [
       '<div class="slide" data-bg="linear-gradient(135deg,#1C0A00 0%,#3D1A00 100%)">' +
       '<div class="slide-brand">Meeting Copilot</div>' +
@@ -934,11 +958,19 @@ window.generateWrapped = function(){
       '</div>',
 
       '<div class="slide" data-bg="linear-gradient(135deg,#1A0F00 0%,#3B2200 100%)">' +
-      '<div class="slide-eyebrow">Your audience will likely ask</div>' +
-      '<div class="slide-num">' + total + '</div>' +
-      '<div class="slide-label">question' + (total!==1?'s':'') + ' anticipated</div>' +
-      '<div class="slide-detail">' + covered.length + ' you\'ve addressed &nbsp;·&nbsp; ' + (total-covered.length) + ' still open</div>' +
+      '<div class="slide-eyebrow" style="color:#F59E0B;">Readiness Check</div>' +
+      '<div class="slide-num" style="color:#F59E0B;">' + readinessPct + '<span style="font-size:2rem;">%</span></div>' +
+      '<div class="slide-label" style="color:#F59E0B;">' + readinessLabel + '</div>' +
+      '<div class="slide-detail">' + covered.length + ' of ' + total + ' anticipated questions addressed</div>' +
       '</div>',
+
+      total > 0 ? (
+      '<div class="slide" data-bg="linear-gradient(135deg,#1A0A00 0%,#2D1800 100%)">' +
+      '<div class="slide-eyebrow">Your audience will probe</div>' +
+      '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:32px 0;max-width:600px;">' + prepTypeStrip + '</div>' +
+      '<div class="slide-detail">' + total + ' question' + (total!==1?'s':'') + ' anticipated across ' + prepTypeEntries.length + ' type' + (prepTypeEntries.length!==1?'s':'') + '</div>' +
+      '</div>'
+      ) : null,
 
       words > 0 ? (
       '<div class="slide" data-bg="linear-gradient(135deg,#001A0F 0%,#002B1A 100%)">' +
@@ -964,6 +996,14 @@ window.generateWrapped = function(){
       '</div>'
       ) : null,
 
+      strengthenType ? (
+      '<div class="slide" data-bg="linear-gradient(135deg,#0A0A1A 0%,#15153D 100%)">' +
+      '<div class="slide-eyebrow" style="color:' + strengthenColor + ';">Strengthen this before the stage</div>' +
+      '<div class="slide-badge" style="background:' + strengthenColor + '22;color:' + strengthenColor + ';border:1px solid ' + strengthenColor + '44;">' + strengthenType + '</div>' +
+      '<div class="slide-detail" style="font-size:1rem;margin-top:16px;opacity:0.7;">This is where your audience will push hardest</div>' +
+      '</div>'
+      ) : null,
+
       nmAction ? (
       '<div class="slide" data-bg="linear-gradient(135deg,#1A0A00 0%,#4A2000 100%)">' +
       '<div class="slide-eyebrow" style="color:#F59E0B;">&#9654; Before the Stage</div>' +
@@ -973,8 +1013,8 @@ window.generateWrapped = function(){
 
       '<div class="slide" data-bg="linear-gradient(135deg,#1C0A00 0%,#3D1A00 100%)">' +
       '<div class="slide-brand">Meeting Copilot</div>' +
-      '<div class="slide-eyebrow" style="margin-top:24px;">You\'re more ready than you think.</div>' +
-      '<div class="slide-sub" style="margin-top:16px;opacity:0.4;font-size:0.75rem;">' + dateStr + ' &nbsp;·&nbsp; ' + words.toLocaleString() + ' words practiced</div>' +
+      '<div class="slide-eyebrow" style="margin-top:24px;font-size:1.1rem;color:#fff;opacity:0.9;">' + closingLine + '</div>' +
+      '<div class="slide-sub" style="margin-top:16px;opacity:0.4;font-size:0.75rem;">' + dateStr + ' &nbsp;·&nbsp; ' + words.toLocaleString() + ' words practiced &nbsp;·&nbsp; ' + readinessPct + '% ready</div>' +
       '</div>'
     ].filter(Boolean);
 
@@ -984,6 +1024,19 @@ window.generateWrapped = function(){
     ap.click();
     return;
   }
+
+  var typeCounts = {};
+  questionHistory.forEach(function(q){ typeCounts[q.type]=(typeCounts[q.type]||0)+1; });
+  var typeEntries = Object.keys(typeCounts).sort(function(a,b){ return typeCounts[b]-typeCounts[a]; });
+  var dominantType = typeEntries.length ? typeEntries[0] : null;
+  var dominantColor = dominantType ? (typeColors[dominantType]||'#A78BFA') : '#A78BFA';
+  var decisionQs = questionHistory.filter(function(q){ return q.type==='DECISION'; });
+  var decisionUsed = decisionQs.filter(function(q){ return q.status==='used'; });
+  var openDecisions = decisionQs.length - decisionUsed.length;
+  var typeStrip = typeEntries.map(function(t){
+    var c = typeColors[t]||'#A78BFA';
+    return '<span style="display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;background:'+c+'22;color:'+c+';border:1px solid '+c+'44;font-size:0.65rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;margin:4px;">'+t+' '+typeCounts[t]+'</span>';
+  }).join('');
 
   var slides = [
     '<div class="slide" data-bg="linear-gradient(135deg,#13132A 0%,#1C1C3C 100%)">' +
@@ -1005,12 +1058,31 @@ window.generateWrapped = function(){
     '<div class="slide-label">words captured</div>' +
     '</div>',
 
+    total > 0 ? (
     '<div class="slide" data-bg="linear-gradient(135deg,#1A0533 0%,#3B0764 100%)">' +
     '<div class="slide-eyebrow">Surfaces that mattered</div>' +
     '<div class="slide-num">' + total + '</div>' +
-    '<div class="slide-label">question' + (total !== 1 ? 's' : '') + ' surfaced</div>' +
-    '<div class="slide-detail">' + used.length + ' asked &nbsp;&middot;&nbsp; ' + skipped.length + ' passed on</div>' +
-    '</div>',
+    '<div class="slide-label">question' + (total!==1?'s':'') + ' surfaced</div>' +
+    '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:24px;max-width:600px;">' + typeStrip + '</div>' +
+    '</div>'
+    ) : null,
+
+    dominantType ? (
+    '<div class="slide" data-bg="linear-gradient(135deg,' + dominantColor + '18 0%,#13132A 60%)">' +
+    '<div class="slide-eyebrow" style="color:' + dominantColor + ';">The room kept coming back to</div>' +
+    '<div class="slide-badge" style="background:' + dominantColor + '22;color:' + dominantColor + ';border:1px solid ' + dominantColor + '44;font-size:0.9rem;padding:8px 20px;margin:20px 0;">' + dominantType + '</div>' +
+    '<div class="slide-detail" style="font-size:1rem;">' + typeCounts[dominantType] + ' ' + dominantType.toLowerCase() + ' question' + (typeCounts[dominantType]!==1?'s':'') + ' surfaced</div>' +
+    '</div>'
+    ) : null,
+
+    decisionQs.length > 0 ? (
+    '<div class="slide" data-bg="linear-gradient(135deg,#1A1200 0%,#3D2800 100%)">' +
+    '<div class="slide-eyebrow" style="color:#F59E0B;">Decision momentum</div>' +
+    '<div class="slide-num" style="color:#F59E0B;">' + decisionUsed.length + '</div>' +
+    '<div class="slide-label" style="color:#F59E0B;">decision' + (decisionUsed.length!==1?'s':'') + ' addressed</div>' +
+    (openDecisions > 0 ? '<div class="slide-detail">' + openDecisions + ' still open going into the next session</div>' : '<div class="slide-detail">All decisions surfaced were addressed</div>') +
+    '</div>'
+    ) : null,
 
     topQ ? (
     '<div class="slide" data-bg="linear-gradient(135deg,' + topQColor + '22 0%,#13132A 100%)">' +
@@ -1022,15 +1094,15 @@ window.generateWrapped = function(){
 
     nmAction ? (
     '<div class="slide" data-bg="linear-gradient(135deg,#2D0A3E 0%,#4A0E6B 100%)">' +
-    '<div class="slide-eyebrow" style="color:#E879F9;">&#9654; Next Move</div>' +
-    '<div class="slide-question" style="font-size:2rem;color:#fff;">' + nmAction + '</div>' +
+    '<div class="slide-eyebrow" style="color:#E879F9;font-size:0.75rem;letter-spacing:0.2em;">&#9654; NEXT MOVE</div>' +
+    '<div class="slide-question" style="font-size:2.2rem;font-weight:900;color:#fff;line-height:1.3;max-width:720px;margin-top:20px;">' + nmAction + '</div>' +
     '</div>'
     ) : null,
 
     '<div class="slide" data-bg="linear-gradient(135deg,#13132A 0%,#1C1C3C 100%)">' +
     '<div class="slide-brand">Meeting Copilot</div>' +
     '<div class="slide-eyebrow" style="margin-top:24px;">Meeting complete.</div>' +
-    '<div class="slide-sub" style="margin-top:16px;opacity:0.4;font-size:0.75rem;">' + dateStr + ' &nbsp;&middot;&nbsp; ' + dur + ' &nbsp;&middot;&nbsp; ' + words.toLocaleString() + ' words</div>' +
+    '<div class="slide-sub" style="margin-top:16px;opacity:0.4;font-size:0.75rem;">' + dateStr + ' &nbsp;·&nbsp; ' + dur + ' &nbsp;·&nbsp; ' + words.toLocaleString() + ' words</div>' +
     '</div>'
   ].filter(Boolean);
 
