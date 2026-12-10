@@ -570,6 +570,17 @@ function applyPrepSkin(isPrep){
       : 'Your voice only — for all participants, use Full Audio ↑';
     vmn.className = isPrep ? 'voice-mode-note' : 'voice-mode-note nudge';
   }
+  var tabVoice = document.getElementById('tab-voice');
+  var tabFA = document.getElementById('tab-fullaudio');
+  if(isPrep){
+    if(tabVoice){ tabVoice.textContent = '🎙 Practice Session'; tabVoice.style.display = ''; }
+    if(tabFA){ tabFA.style.display = 'none'; }
+    if(currentMode === 'fullaudio') switchMode('paste');
+  } else {
+    if(tabVoice){ tabVoice.style.display = 'none'; }
+    if(tabFA){ tabFA.textContent = '🔊 Full Audio'; tabFA.style.display = ''; }
+    if(currentMode === 'voice') switchMode('paste');
+  }
 }
 
 // ── Extension integration ─────────────────────────────────────────────────
