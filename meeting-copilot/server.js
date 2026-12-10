@@ -315,7 +315,7 @@ app.listen(PORT, () => {
   const gateway = hasGatewayAccess();
   const envKey = !!process.env.ANTHROPIC_API_KEY;
   const url = `http://localhost:${PORT}`;
-  console.log('\n  Meeting Copilot');
+  console.log('\n  Quorum — Meeting Intelligence');
   console.log('  ───────────────────────────────────');
   console.log(`  Running at \x1b[36m${url}\x1b[0m`);
   if (envKey) console.log('  Auth: \x1b[32m.env API key\x1b[0m');
