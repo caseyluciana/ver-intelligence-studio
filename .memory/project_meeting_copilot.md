@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: aeb5301a-83a8-4fb0-a536-00e54c88e81e
-  modified: 2026-12-09T08:27:26.506Z
+  modified: 2026-12-10T07:36:31.183Z
 ---
 
 Meeting Copilot is a fully working voice-first meeting intelligence tool built Dec 8, 2026.
@@ -71,3 +71,21 @@ Like Spotify Wrapped but for a meeting. End of session → animated full-screen 
 Animated HTML, downloadable, shareable. Same visual language as the cinematic generator. This is the moment the tool becomes legendary — something Marc screenshots and puts in Slack.
 
 **Build order for next session:** Mode 3 (quick, additive) → Speech Prep (new system prompt logic) → Meeting Wrapped (the star, build last)
+
+---
+
+## Dec 10 2026 — What we shipped this session
+
+- **RISFest prompt improvements woven in** (never copy-pasted): addressee opener, Matters quality gate, Timely anti-rule, Decision moment triggers, sensitive topic guard — all merged into `server.js` SYSTEM_PROMPT
+- **Live Voice / Speech Prep bug fixed**: root cause was `stopListening()` clearing the analysis timer before it fired; fix = trigger immediate `runAnalysis()` on stop if 20+ unseen words exist
+- **Editorial executive export**: `window.exportNotes` rewritten as async; calls `/api/summarize` endpoint; 920px wide, 4-stat grid, AI-generated summary replaces raw transcript wall
+- **Wrapped upgraded — both modes**: dynamic type breakdown chips, dominant type slide, decision momentum, readiness % score for Speech Prep, variable closing line, "strengthen this" slide
+- **Context-aware tab architecture** (the final boss this session):
+  - Meeting mode: 📋 Paste Transcript + 🔊 Full Audio
+  - Speech Prep mode: 📋 Paste Transcript + 🎙 Practice Session (Live Voice relabeled)
+  - `applyPrepSkin()` hides the irrelevant tab and bounces user to Paste if they were on the wrong one
+  - Committed and pushed to origin Dec 10 2026
+
+## Still pending
+- VoiceMeeter Full Audio setup (deferred — Casey was mush-brained lol)
+- Chrome extension IT permission request (Casey will submit; blocked by corporate policy)
