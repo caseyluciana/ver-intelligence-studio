@@ -523,6 +523,13 @@ window.switchMode = function(mode){
   var vs = document.getElementById('voice-section-wrap');
   if(vs) vs.classList.toggle('hidden', mode !== 'voice');
   if(mode === 'voice' && !isListening) startListening();
+  var vmn = document.getElementById('voice-mode-note');
+  if(vmn && mode === 'voice'){
+    vmn.textContent = prepMode
+      ? 'Capturing your voice for Speech Prep analysis'
+      : 'Your voice only — for all participants, use Full Audio ↑';
+    vmn.className = prepMode ? 'voice-mode-note' : 'voice-mode-note nudge';
+  }
   if(mode === 'paste' && isListening) stopListening();
   var faSection = document.getElementById('fullaudio-section');
   if(faSection) faSection.classList.toggle('active', mode === 'fullaudio');
@@ -556,6 +563,13 @@ function applyPrepSkin(isPrep){
     ? 'We\'ll flag what your audience will ask'
     : 'Questions surface only when worth asking';
   if(nmLabel) nmLabel.textContent = isPrep ? 'Before the Stage' : 'Next Move';
+  var vmn = document.getElementById('voice-mode-note');
+  if(vmn && currentMode === 'voice'){
+    vmn.textContent = isPrep
+      ? 'Capturing your voice for Speech Prep analysis'
+      : 'Your voice only — for all participants, use Full Audio ↑';
+    vmn.className = isPrep ? 'voice-mode-note' : 'voice-mode-note nudge';
+  }
 }
 
 // ── Extension integration ─────────────────────────────────────────────────
