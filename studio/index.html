@@ -9,10 +9,10 @@
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#07080f;--sf:#0c1018;--sr:#111826;
-  --bd:rgba(255,255,255,0.07);--bb:rgba(255,255,255,0.13);
-  --t0:#dde3f0;--t1:#7b8fa6;--t2:#3a4858;
-  --vi:#7c5af3;--vl:#a07ef8;--vg:rgba(124,90,243,0.14);
+  --bg:#06070e;--sf:#0b0f1a;--sr:#101624;
+  --bd:rgba(255,255,255,0.07);--bb:rgba(255,255,255,0.14);
+  --t0:#e2e8f8;--t1:#7b8fa6;--t2:#3a4858;
+  --vi:#7c5af3;--vl:#a07ef8;--vg:rgba(124,90,243,0.15);
   --bl:#3b82f6;--bll:#60a5fa;--blg:rgba(59,130,246,0.14);
   --pk:#c026a8;--pkl:#e060c0;--pkg:rgba(192,38,168,0.14);
   --gd:#d97706;--gdl:#fbbf24;--gdg:rgba(217,119,6,0.14);
@@ -20,467 +20,580 @@
   --lv:#22c55e;--lvg:rgba(34,197,94,0.14);
 }
 [data-theme="light"]{
-  --bg:#f0f2f8;--sf:#ffffff;--sr:#e6e9f4;
-  --bd:rgba(0,0,0,0.07);--bb:rgba(0,0,0,0.13);
-  --t0:#111827;--t1:#4b5a6e;--t2:#9aa3b0;
+  --bg:#eef0f8;--sf:#ffffff;--sr:#e4e7f4;
+  --bd:rgba(0,0,0,0.07);--bb:rgba(0,0,0,0.14);
+  --t0:#0f172a;--t1:#475569;--t2:#94a3b8;
 }
-html{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t0);min-height:100vh}
-body{max-width:1360px;margin:0 auto;padding:0 28px 60px}
+html,body{height:100%;font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t0)}
+body{display:flex;flex-direction:column;overflow:hidden}
 
-/* ── TOPBAR ── */
-.topbar{position:sticky;top:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--bd)}
-.tb-brand{display:flex;align-items:center;gap:11px}
-.tb-mono{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--vi),var(--bl));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#fff;flex-shrink:0}
-.tb-name{font-size:14px;font-weight:800;letter-spacing:-0.3px}
-.tb-org{font-size:9px;color:var(--t2);font-weight:500;margin-top:1px}
+/* TOPBAR */
+.topbar{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 28px;height:50px;border-bottom:1px solid var(--bd);background:var(--bg);z-index:200}
+.tb-brand{display:flex;align-items:center;gap:10px}
+.tb-mono{width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,var(--vi),var(--bl));display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#fff;flex-shrink:0;letter-spacing:-0.5px}
+.tb-name{font-size:13.5px;font-weight:800;letter-spacing:-0.3px}
 .tb-right{display:flex;align-items:center;gap:7px}
-.tb-chip{font-size:10px;font-weight:600;padding:4px 10px;border-radius:20px;border:1px solid var(--bb);color:var(--t1);background:var(--sf)}
+.tb-chip{font-size:10px;font-weight:600;padding:3px 10px;border-radius:20px;border:1px solid var(--bb);color:var(--t1);background:var(--sf)}
 .tb-chip.live{color:var(--lv);border-color:rgba(34,197,94,0.3);background:var(--lvg);display:flex;align-items:center;gap:5px}
 .ldot{width:5px;height:5px;border-radius:50%;background:var(--lv);animation:blink 2s ease-in-out infinite;flex-shrink:0}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:0.35}}
-.tb-btn{width:30px;height:30px;border-radius:7px;border:1px solid var(--bd);background:var(--sf);color:var(--t1);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all 0.15s}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+.tb-ver-link{font-size:10.5px;font-weight:700;padding:4px 11px;border-radius:20px;border:1px solid rgba(124,90,243,0.35);background:rgba(124,90,243,0.08);color:var(--vl);text-decoration:none;transition:all 0.15s;white-space:nowrap}
+.tb-ver-link:hover{background:rgba(124,90,243,0.18);border-color:var(--vi);color:#fff}
+.tb-btn{width:28px;height:28px;border-radius:6px;border:1px solid var(--bd);background:var(--sf);color:var(--t1);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;transition:all 0.15s}
 .tb-btn:hover{background:var(--sr);color:var(--t0)}
-@media(max-width:600px){.tb-chip:not(.live){display:none}}
 
-/* ── HERO — slim, flex row ── */
-.hero{padding:36px 0 32px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;border-bottom:1px solid var(--bd)}
-.h-eyebrow{font-size:9.5px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:var(--vl);display:flex;align-items:center;gap:6px;margin-bottom:10px}
+/* HERO BANNER */
+.hero-banner{flex-shrink:0;display:grid;grid-template-columns:400px 1fr;min-height:244px;border-bottom:1px solid var(--bd);position:relative;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:0}
+.orb1{width:420px;height:420px;background:rgba(124,90,243,0.4);top:-140px;left:-80px;animation:f1 9s ease-in-out infinite}
+.orb2{width:300px;height:300px;background:rgba(192,38,168,0.28);bottom:-80px;left:300px;animation:f2 11s ease-in-out infinite}
+.orb3{width:260px;height:260px;background:rgba(59,130,246,0.2);top:30px;right:120px;animation:f3 7s ease-in-out infinite}
+@keyframes f1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(28px,36px) scale(1.07)}}
+@keyframes f2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-22px,-28px) scale(1.06)}}
+@keyframes f3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(18px,-22px) scale(1.12)}}
+.hero-mesh{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.018) 1px,transparent 1px);background-size:44px 44px;pointer-events:none;z-index:0}
+.hero-left{position:relative;z-index:1;padding:28px 32px;display:flex;flex-direction:column;justify-content:center}
+.h-eyebrow{font-size:9px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--vl);display:flex;align-items:center;gap:6px;margin-bottom:12px}
 .h-pulse{width:5px;height:5px;border-radius:50%;background:var(--vl);animation:blink 2s ease-in-out infinite;flex-shrink:0}
-.h-title{font-size:clamp(30px,4.5vw,50px);font-weight:900;letter-spacing:-2px;line-height:1;background:linear-gradient(135deg,#c4b5fd 0%,#818cf8 45%,#38bdf8 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.hero-stats{display:flex;flex-direction:column;gap:7px;align-items:flex-end}
-.h-stat{display:flex;align-items:center;gap:7px;padding:7px 13px;border-radius:8px;background:var(--sf);border:1px solid var(--bb);font-size:12px;font-weight:600;white-space:nowrap}
-.h-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
-@media(max-width:680px){.hero{flex-direction:column;align-items:flex-start;padding:24px 0 20px}.hero-stats{flex-direction:row;flex-wrap:wrap;align-items:flex-start}}
+.h-word1{font-size:clamp(18px,2vw,22px);font-weight:900;letter-spacing:-0.8px;line-height:1;background:linear-gradient(135deg,#c4b5fd,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;display:block}
+.h-word2{font-size:clamp(42px,4.5vw,58px);font-weight:900;letter-spacing:-3.5px;line-height:0.9;background:linear-gradient(135deg,#818cf8,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;display:block;margin-bottom:16px}
+.h-stats{display:flex;flex-direction:column;gap:8px}
+.h-stat{display:flex;align-items:flex-start;gap:8px}
+.h-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:3px}
+.h-stat-text{font-size:10.5px;font-weight:700;color:var(--t0);display:block;line-height:1.3}
+.h-stat-sub{font-size:9px;color:var(--t2);display:block;line-height:1.4;margin-top:1px}
 
-/* ── FILTER TABS ── */
-.filter-row{display:flex;align-items:center;gap:6px;padding:18px 0 14px;flex-wrap:wrap}
-.ftab{font-size:11px;font-weight:600;padding:6px 14px;border-radius:20px;border:1px solid var(--bd);background:var(--sf);color:var(--t1);cursor:pointer;transition:all 0.15s;white-space:nowrap}
+/* KPI COCKPIT — 3 tiles */
+.hero-right{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);border-left:1px solid var(--bd)}
+.hk-stat{padding:18px 20px;display:flex;flex-direction:column;gap:7px;border-right:1px solid var(--bd);position:relative;overflow:hidden}
+.hk-stat:last-child{border-right:none}
+.hk-stat::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;opacity:0;transition:opacity 0.3s}
+.hk-stat:nth-child(1)::before{background:linear-gradient(90deg,rgba(239,68,68,0.9),rgba(217,119,6,0.9))}
+.hk-stat:nth-child(2)::before{background:linear-gradient(90deg,rgba(129,140,248,0.9),rgba(56,189,248,0.9))}
+.hk-stat:nth-child(3)::before{background:linear-gradient(90deg,var(--vi),var(--bl))}
+.hero-banner:hover .hk-stat::before{opacity:1}
+.hk-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.hk-meta{flex:1;min-width:0}
+.hk-eyebrow{font-size:8px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--t2);margin-bottom:4px}
+.hk-num{font-size:32px;font-weight:900;letter-spacing:-2px;line-height:1;color:var(--t0);margin-bottom:2px}
+.hk-label{font-size:10px;font-weight:700;color:var(--t1);margin-bottom:1px}
+.hk-sub{font-size:9px;color:var(--t2)}
+.hk-donut{width:58px;height:58px;border-radius:50%;position:relative;flex-shrink:0}
+.hk-donut-hole{position:absolute;inset:12px;border-radius:50%;background:var(--sf);display:flex;align-items:center;justify-content:center}
+.hk-donut-n{font-size:11px;font-weight:800;color:var(--t0);line-height:1}
+.hk-bar{display:flex;gap:2px;height:5px;border-radius:4px;overflow:hidden}
+.hk-seg{height:100%;border-radius:1px;min-width:3px}
+.hk-legend{display:flex;gap:6px;flex-wrap:wrap}
+.hkl{display:flex;align-items:center;gap:3px;font-size:7.5px;color:var(--t2)}
+.hkl-dot{width:5px;height:5px;border-radius:1px;flex-shrink:0}
+.hk-spk-bars{display:flex;align-items:flex-end;gap:2px;height:26px}
+.hk-spk-b{flex:1;border-radius:2px 2px 0 0;background:rgba(129,140,248,0.22)}
+.hk-spk-b.cur{background:linear-gradient(to top,#818cf8,#38bdf8)}
+.hk-spk-labels{display:flex;gap:2px;margin-top:2px}
+.hk-spk-mo{flex:1;font-size:7px;color:var(--t2);font-weight:600;text-align:center}
+.hk-src-row{display:flex;align-items:center;gap:5px}
+.hk-src-name{font-size:7.5px;color:var(--t2);width:50px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hk-src-track{flex:1;height:3px;background:rgba(255,255,255,0.07);border-radius:3px;overflow:hidden}
+.hk-src-fill{height:100%;border-radius:3px}
+.hk-src-amt{font-size:7.5px;color:var(--t1);font-weight:600;white-space:nowrap;width:28px;text-align:right}
+.hk-progbar{height:5px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden}
+.hk-progfill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--vi),var(--bl))}
+.hk-blurb{font-size:11.5px;color:var(--t2);line-height:1.65;margin:6px 0 8px;text-align:center;font-style:italic;padding:0 4px}
+.hk-eng-row{display:flex;align-items:center;gap:5px;margin-top:2px}
+.hk-eng-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.hk-eng-name{flex:1;font-size:8px;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hk-eng-days{font-size:7.5px;color:var(--t2);white-space:nowrap;flex-shrink:0}
+
+/* FILTER ROW */
+.filter-row{flex-shrink:0;display:flex;align-items:center;gap:5px;padding:9px 28px;border-bottom:1px solid var(--bd);background:var(--bg);z-index:100;flex-wrap:wrap}
+.ftab{font-size:10.5px;font-weight:600;padding:4px 13px;border-radius:20px;border:1px solid var(--bd);background:var(--sf);color:var(--t1);cursor:pointer;transition:all 0.15s;white-space:nowrap}
 .ftab:hover{border-color:var(--bb);color:var(--t0)}
 .ftab.active{background:var(--vi);border-color:var(--vi);color:#fff}
-.filter-ct{font-size:11px;color:var(--t2);margin-left:auto;font-weight:500}
 
-/* ── GRID ── */
-.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-@media(max-width:1080px){.mgrid{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:720px){.mgrid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:420px){.mgrid{grid-template-columns:1fr}}
+/* CATALOG — 6-column macro grid */
+.catalog{flex:1;overflow-y:auto;padding:16px 24px 28px;min-height:0;display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:min-content;gap:14px;align-content:start}
 
-/* ── FLIP CARD ── */
-.mc-wrap{height:192px;perspective:1000px;cursor:pointer}
-.mc-wrap.soon{pointer-events:none;opacity:0.38}
-.mc-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 0.52s cubic-bezier(0.4,0,0.2,1)}
+/* Panel grid placement */
+.p-financial{grid-column:span 2}
+.p-workforce{grid-column:span 2}
+.p-ops{grid-column:span 2}
+.p-vendor{grid-column:span 3}
+.p-meeting{grid-column:span 3}
+.p-ondeck{grid-column:span 6}
+
+@media(max-width:1300px){
+  .p-financial,.p-workforce{grid-column:span 3}
+  .p-ops{grid-column:span 6}
+  .p-vendor,.p-meeting{grid-column:span 3}
+}
+@media(max-width:900px){
+  .p-financial,.p-workforce,.p-ops,.p-vendor,.p-meeting,.p-ondeck{grid-column:span 6}
+}
+
+/* SECTION PANELS */
+.sec-panel{border-radius:14px;padding:16px;position:relative;overflow:visible}
+.sec-panel::before{content:'';position:absolute;inset:-1px;border-radius:15px;border:1px solid var(--bd);background:var(--sf);z-index:0}
+.sec-panel::after{content:'';position:absolute;inset:-1px;border-radius:15px;box-shadow:0 0 50px color-mix(in srgb,var(--pc,var(--vi)) 16%,transparent),inset 0 0 30px color-mix(in srgb,var(--pc,var(--vi)) 4%,transparent);z-index:0;pointer-events:none}
+.sec-panel-content{position:relative;z-index:1}
+
+.sec-label-row{display:flex;align-items:center;gap:7px;margin-bottom:12px}
+.sec-label-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.sec-label-name{font-size:8.5px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:var(--pc,var(--vl))}
+.sec-label-count{font-size:8.5px;font-weight:500;color:var(--t2)}
+.sec-label-line{flex:1;height:1px;background:color-mix(in srgb,var(--pc,var(--vi)) 20%,transparent)}
+
+/* MODULE GRIDS */
+.sec-grid{display:grid;gap:8px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g1{grid-template-columns:1fr}
+@media(max-width:600px){.g3,.g2{grid-template-columns:1fr}}
+
+/* QUORUM FEATURED */
+.quorum-row{display:grid;grid-template-columns:220px 220px 1fr;gap:8px;align-items:stretch}
+.quorum-billboard{background:var(--sr);border:1px solid var(--bd);border-radius:10px;padding:16px 20px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}
+.quorum-billboard::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 90% at 85% 50%,rgba(192,38,168,0.1),transparent 70%);pointer-events:none}
+.qb-tag{font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--pkl);margin-bottom:7px}
+.qb-title{font-size:15px;font-weight:900;letter-spacing:-0.4px;line-height:1.2;color:var(--t0);margin-bottom:7px}
+.qb-desc{font-size:10.5px;color:var(--t1);line-height:1.6}
+@media(max-width:700px){.quorum-row{grid-template-columns:1fr}}
+
+/* FLIP CARD */
+.mc-wrap{height:150px;perspective:1000px;cursor:pointer}
+.mc-wrap.soon{pointer-events:none;opacity:0.3}
+.mc-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 0.5s cubic-bezier(0.4,0,0.2,1)}
 .mc-wrap.flipped .mc-inner{transform:rotateY(180deg)}
-.mc-front,.mc-back{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:18px;border:1px solid var(--bd);overflow:hidden}
-.mc-front{background:var(--sf);display:flex;flex-direction:column;transition:border-color 0.18s,box-shadow 0.18s}
-.mc-wrap:not(.flipped):hover .mc-front{border-color:var(--acc,var(--vi));box-shadow:0 4px 32px color-mix(in srgb,var(--acc,var(--vi)) 20%,transparent)}
-.mc-back{background:var(--sr);transform:rotateY(180deg);border-color:var(--acc,var(--vi));display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 4px 32px color-mix(in srgb,var(--acc,var(--vi)) 18%,transparent)}
-
-/* FRONT */
-.mc-f-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
-.mc-ico{width:38px;height:38px;border-radius:10px;background:var(--icobg,var(--vg));display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
-.mc-badges{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
-.badge{font-size:8.5px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;padding:2px 7px;border-radius:4px}
+.mc-front,.mc-back{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:10px;padding:12px 14px;border:1px solid var(--bd);overflow:hidden}
+.mc-front{background:var(--bg);display:flex;flex-direction:column;transition:border-color 0.18s,box-shadow 0.18s}
+.mc-wrap:not(.flipped):hover .mc-front{border-color:var(--acc,var(--vi));box-shadow:0 4px 20px color-mix(in srgb,var(--acc,var(--vi)) 20%,transparent)}
+.mc-back{background:var(--sr);transform:rotateY(180deg);border-color:color-mix(in srgb,var(--acc,var(--vi)) 40%,var(--bd));display:flex;flex-direction:column;justify-content:space-between}
+.mc-f-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:7px}
+.mc-ico{width:28px;height:28px;border-radius:7px;background:var(--icobg,var(--vg));display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.badge{font-size:7px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;padding:2px 5px;border-radius:3px}
 .b-live{background:var(--lvg);color:var(--lv);border:1px solid rgba(34,197,94,0.25)}
 .b-new{background:var(--pkg);color:var(--pkl);border:1px solid rgba(192,38,168,0.3)}
 .b-soon{background:rgba(255,255,255,0.03);color:var(--t2);border:1px solid var(--bd)}
-.mc-cat{font-size:8.5px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:var(--acc,var(--vl))}
-.mc-name{font-size:15px;font-weight:700;letter-spacing:-0.3px;line-height:1.2;flex:1}
-.mc-flip-hint{font-size:9px;color:var(--t2);margin-top:auto;padding-top:8px;text-align:right;letter-spacing:0.2px}
-
-/* BACK */
-.mc-b-label{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--acc,var(--vl))}
-.mc-b-desc{font-size:12px;color:var(--t1);line-height:1.55;flex:1;margin:7px 0}
-.mc-b-cta{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#fff;background:var(--acc,var(--vi));padding:8px 14px;border-radius:8px;text-decoration:none;transition:opacity 0.15s;align-self:flex-start}
+.mc-cat{font-size:7px;font-weight:700;letter-spacing:0.7px;text-transform:uppercase;color:var(--acc,var(--vl));margin-bottom:2px}
+.mc-name{font-size:11.5px;font-weight:800;letter-spacing:-0.3px;line-height:1.15;margin-bottom:4px}
+.mc-preview{font-size:10px;color:var(--t1);line-height:1.4;flex:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mc-flip-hint{font-size:7px;color:var(--t2);margin-top:4px;text-align:right}
+.mc-b-label{font-size:7.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--acc,var(--vl))}
+.mc-b-desc{font-size:10px;color:var(--t1);line-height:1.4;flex:1;margin:4px 0}
+.mc-b-cta{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;color:#fff;background:var(--acc,var(--vi));padding:5px 11px;border-radius:6px;text-decoration:none;transition:opacity 0.15s;align-self:flex-start}
 .mc-b-cta:hover{opacity:0.82}
-.mc-b-soon{font-size:11px;color:var(--t2);font-style:italic}
+.mc-b-soon{font-size:10px;color:var(--t2);font-style:italic}
 
-/* ── FOOTER ── */
-.foot{padding:24px 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;border-top:1px solid var(--bd);margin-top:28px}
-.foot-l{font-size:11px;color:var(--t2)}
-.foot-l strong{color:var(--t1)}
-.foot-tags{display:flex;gap:6px;flex-wrap:wrap}
-.ft{font-size:10px;font-weight:600;padding:3px 9px;border-radius:5px;background:var(--sf);border:1px solid var(--bd);color:var(--t2)}
+/* FOOTER */
+.foot{flex-shrink:0;padding:10px 28px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--bd)}
+.foot-l{font-size:10px;color:var(--t2)}
+.foot-l strong{color:var(--t1);font-weight:600}
 </style>
 </head>
 <body>
 
-<!-- TOPBAR -->
 <div class="topbar">
   <div class="tb-brand">
     <div class="tb-mono">IS</div>
-    <div>
-      <div class="tb-name">Intelligence Studio</div>
-      <div class="tb-org">Enterprise &amp; AI Technology &middot; DA&amp;O &middot; Salesforce</div>
-    </div>
+    <div class="tb-name">Intelligence Studio</div>
   </div>
   <div class="tb-right">
-    <div class="tb-chip live"><span class="ldot"></span><span id="sf-live-chip">Live</span></div>
+    <div class="tb-chip live"><span class="ldot"></span><span id="sf-live-chip">FY27 Q4 &middot; Live</span></div>
     <div class="tb-chip" id="today-chip"></div>
+    <a class="tb-ver-link" href="ver_program.html" target="_blank">VER Program &#8594;</a>
     <button class="tb-btn" onclick="toggleTheme()" title="Toggle theme">&#9680;</button>
   </div>
 </div>
 
-<!-- HERO -->
-<div class="hero">
-  <div>
+<div class="hero-banner">
+  <div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
+  <div class="hero-mesh"></div>
+  <div class="hero-left">
     <div class="h-eyebrow"><span class="h-pulse"></span>Enterprise Intelligence Platform</div>
-    <h1 class="h-title">Intelligence Studio</h1>
+    <span class="h-word1">Intelligence</span>
+    <span class="h-word2">Studio</span>
+    <div class="h-stats">
+      <div class="h-stat"><span class="h-dot" style="background:var(--gd)"></span><div><span class="h-stat-text">$122M+ in renewal exposure</span><span class="h-stat-sub">tracked, benchmarked, and negotiation-ready</span></div></div>
+      <div class="h-stat"><span class="h-dot" style="background:var(--bl)"></span><div><span class="h-stat-text">70/30 FTE/CW — program in balance</span><span class="h-stat-sub">ratio monitored live across all 9 pillars</span></div></div>
+      <div class="h-stat"><span class="h-dot" style="background:var(--vi)"></span><div><span class="h-stat-text">16 strategic vendor relationships</span><span class="h-stat-sub">scored, risk-flagged, and renewal-horizon mapped</span></div></div>
+    </div>
   </div>
-  <div class="hero-stats">
-    <div class="h-stat"><span class="h-dot" style="background:var(--vi)"></span>14 Active Modules</div>
-    <div class="h-stat"><span class="h-dot" style="background:var(--lv)"></span>Claude-Powered</div>
-    <div class="h-stat"><span class="h-dot" style="background:var(--gd)"></span><span id="fyq">Current Quarter</span></div>
-  </div>
+  <div class="hero-right" id="hero-kpi"></div>
 </div>
 
-<!-- FILTER TABS -->
 <div class="filter-row">
-  <button class="ftab active" onclick="filterMods(this,'all')">All</button>
-  <button class="ftab" onclick="filterMods(this,'vendor')">Vendor</button>
-  <button class="ftab" onclick="filterMods(this,'meeting')">Quorum</button>
-  <button class="ftab" onclick="filterMods(this,'workforce')">Workforce</button>
-  <button class="ftab" onclick="filterMods(this,'financial')">Financial</button>
-  <button class="ftab" onclick="filterMods(this,'ops')">Operations</button>
-  <span class="filter-ct" id="filter-ct">14 modules &middot; 2 coming soon</span>
+  <button class="ftab active" onclick="jumpTo('top',this)">All</button>
+  <button class="ftab" data-sec="sec-financial" onclick="jumpTo('sec-financial',this)">Financial</button>
+  <button class="ftab" data-sec="sec-workforce" onclick="jumpTo('sec-workforce',this)">Workforce</button>
+  <button class="ftab" data-sec="sec-ops" onclick="jumpTo('sec-ops',this)">Ops &amp; Strategy</button>
+  <button class="ftab" data-sec="sec-vendor" onclick="jumpTo('sec-vendor',this)">Vendor</button>
+  <button class="ftab" data-sec="sec-meeting" onclick="jumpTo('sec-meeting',this)">Meeting Intel</button>
 </div>
 
-<!-- MODULE GRID -->
-<div class="mgrid" id="mgrid">
+<div class="catalog" id="catalog">
 
-  <!-- QUORUM -->
-  <div class="mc-wrap" data-cat="meeting" style="--acc:var(--pk);--icobg:var(--pkg)" onclick="flipCard(this)">
-    <div class="mc-inner">
-      <div class="mc-front">
-        <div class="mc-f-top">
-          <div class="mc-ico">&#127908;</div>
-          <div class="mc-badges"><span class="badge b-new">New</span><span class="mc-cat">Meeting</span></div>
-        </div>
-        <div class="mc-name">Quorum</div>
-        <div class="mc-flip-hint">↻ tap for details</div>
+  <!-- ROW 1: 3 equal panels -->
+
+  <div class="sec-panel p-financial" id="sec-financial" style="--pc:var(--gd)">
+    <div class="sec-panel-content">
+      <div class="sec-label-row">
+        <span class="sec-label-dot" style="background:var(--gd)"></span>
+        <span class="sec-label-name">Financial</span>
+        <span class="sec-label-count">6 modules</span>
+        <div class="sec-label-line"></div>
       </div>
-      <div class="mc-back">
-        <div class="mc-b-label">Meeting Intelligence</div>
-        <div class="mc-b-desc">Live voice-first meeting intelligence powered by Claude. Surfaces decisions, gaps, and next moves in real time. Speech Prep mode anticipates the questions your audience will ask before you walk into the room.</div>
-        <a class="mc-b-cta" href="http://localhost:3000" target="_blank" onclick="event.stopPropagation()">Launch Quorum →</a>
+      <div class="sec-grid g2">
+        <div class="mc-wrap" style="--acc:var(--gd);--icobg:var(--gdg)" onclick="flipCard(this)">
+          <div class="mc-inner">
+            <div class="mc-front"><div class="mc-f-top"><div class="mc-ico">&#129518;</div><span class="badge b-live">Live</span></div><div class="mc-cat">Financial</div><div class="mc-name">TCO Calculator</div><div class="mc-preview">True cost with complexity scoring and risk-adjusted totals before you sign.</div><div class="mc-flip-hint">&#8635;</div></div>
+            <div class="mc-back"><div class="mc-b-label">Financial</div><div class="mc-b-desc">Surfaces hidden spend, complexity multipliers, and risk-adjusted totals. Build-vs-buy analysis included.</div><a class="mc-b-cta" href="../page_tco.html" onclick="event.stopPropagation()">Open &#8594;</a></div>
+          </div>
+        </div>
+        <div class="mc-wrap" style="--acc:var(--gd);--icobg:var(--gdg)" onclick="flipCard(this)">
+          <div class="mc-inner">
+            <div class="mc-front"><div class="mc-f-top"><div class="mc-ico">&#128176;</div><span class="badge b-live">Live</span></div><div class="mc-cat">Financial</div><div class="mc-name">Market Rate Intel</div><div class="mc-preview">767-record rate dataset — negotiation positioning and blended rate analysis.</div><div class="mc-flip-hint">&#8635;</div></div>
+            <div class="mc-back"><div class="mc-b-label">Financial</div><div class="mc-b-desc">Role-level market rate benchmarking across job families and geographies. Know the number before the vendor does.</div><a class="mc-b-cta" href="../page_rate_benchmarks.html" onclick="event.stopPropagation()">Open &#8594;</a></div>
+          </div>
+        </div>
+        <div class="mc-wrap" style="--acc:var(--gd);--icobg:var(--gdg)" onclick="flipCard(this)">
+          <div class="mc-inner">
+            <div class="mc-front"><div class="mc-f-top"><div class="mc-ico">&#128200;</div><span class="badge b-live">Live</span></div><div class="mc-cat">Financial</div><div class="mc-name">Spend Analysis</div><div class="mc-preview">Concentration risk signals, savings opportunities, and QoQ trends.</div><div class="mc-flip-hint">&#8635;</div></div>
+            <div class="mc-back"><div class="mc-b-label">Financial</div><div class="mc-b-desc">Category-level spend visibility with vendor breakdowns, QoQ trend lines, and anomaly flagging.</div><a class="mc-b-cta" href="../page_spend_analysis.html" onclick="event.stopPropagation()">Open &#8594;</a></div>
+          </div>
+        </div>
+        <div class="mc-wrap" style="--acc:var(--gd);--icobg:var(--gdg)" onclick="flipCard(this)">
+          <div class="mc-inner">
+            <div class="mc-front"><div class="mc-f-top"><div class="mc-ico">&#127942;</div><span class="badge b-live">Live</span></div><div class="mc-cat">Financial</div><div class="mc-name">ROI Scorecard</div><div class="mc-preview">Complexity-adjusted ROI with time saved. The business case before anyone asks.</div><div class="mc-flip-hint">&#8635;</div></div>
+            <div class="mc-back"><div class="mc-b-label">Financial</div><div class="mc-b-desc">Complexity-adjusted ROI scoring with time saved auto-fill and cost per output calculation.</div><a class="mc-b-cta" href="../roi_value_scorecard.html" onclick="event.stopPropagation()">Open &#8594;</a></div>
+          </div>
+        </div>
+        <div class="mc-wrap" style="--acc:var(--gd);--icobg:var(--gdg)" onclick="flipCard(this)">
+          <div class="mc-inner">
+            <div class="mc-front"><div class="mc-f-top"><div class="mc-ico">&#129302;</div><span class="badge b-live">Live</span></div><div class="mc-cat">Financial</div><div class="mc-name">AI Cost Monitor</div><div class="mc-preview">AI/ML vendor spend, token trends, and cost-per-outcome across all tools.</div><div class="mc-flip-hint">&#8635;</div></div>
+            <div class="mc-back"><div class="mc-b-label">Financial</div><div class="mc-b-desc">Track AI and ML vendor spend as it scales. Token efficiency benchmarks and tool-level ROI signals.</div><a class="mc-b-cta" href="../page_ai_cost.html" onclick="event.stopPropagation()">Open &#8594;</a></div>
+          </div>
+        </div>
+        <div class="mc-wrap" style="--acc:var(--gd);--icobg:var(--gdg)" onclick="flipCard(this)">
+          <div class="mc-inner">
+            <div class="mc-front"><div class="mc-f-top"><div class="mc-ico">&#128337;</div><span class="badge b-live">Live</span></div><div class="mc-cat">Financial</div><div class="mc-name">Consumption Monitor</div><div class="mc-preview">License and seat utilization — waste analysis and capacity tracking.</div><div class="mc-flip-hint">&#8635;</div></div>
+            <div class="mc-back"><div class="mc-b-label">Financial</div><div class="mc-b-desc">SaaS seat utilization, license waste, and over-provisioning signals — surfaced before renewal conversations.</div><a class="mc-b-cta" href="../page_consumption.html" onclick="event.stopPropagation()">Open &#8594;</a></div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- VENDOR: Executive Snapshot -->
-  <div class="mc-wrap" data-cat="vendor" style="--acc:var(--vi);--icobg:var(--vg)" onclick="flipCard(this)">
-    <div class="mc-inner">
-      <div class="mc-front">
-        <div class="mc-f-top">
-          <div class="mc-ico">&#127968;</div>
-          <div class="mc-badges"><span class="badge b-live">Live</span><span class="mc-cat">Vendor</span></div>
-        </div>
-        <div class="mc-name">Executive Snapshot</div>
-        <div class="mc-flip-hint">↻ tap for details</div>
+  <div class="sec-panel p-workforce" id="sec-workforce" style="--pc:var(--bl)">
+    <div class="sec-panel-content">
+      <div class="sec-label-row">
+        <span class="sec-label-dot" style="background:var(--bl)"></span>
+        <span class="sec-label-name">Workforce</span>
+        <span class="sec-label-count">5 modules</span>
+        <div class="sec-label-line"></div>
       </div>
-      <div class="mc-back">
-        <div class="mc-b-label">Vendor Intelligence</div>
-        <div class="mc-b-desc">Vendor engagement at a glance — scores, posture, renewals, and strategic flags formatted for leadership review.</div>
-        <a class="mc-b-cta" href="../page_exec.html" onclick="event.stopPropagation()">Open module →</a>
+      <div class="sec-grid g2">
+        <div class="mc-wrap" style="--acc:var(--bl);--icobg:var(--blg)" onclick="flipCard(this)">
+          <div class="mc-inner">
+            <div class="mc-front"><div class="mc-f-top"><div class="mc-ico">&#128101;</div><span class="badge b-live">Live</span></div><div class="mc-cat">Workforce</div><div class="mc-name">Demand Planning</div><div class="mc-preview">HC 70/30 FTE/CW enforcement with ceiling line, ratio card, and risk flagging.</div><div class="mc-flip-hint">&#8635;</div></div>
+            <div class="mc-back"><div class="mc-b-label">Workforce</div><div class="mc-b-desc">Enforces the 70/30 FTE/CW mandate with a live ceiling line, ratio card, and risk flag system.</div><a class="mc-b-cta" href="../page_command_center.html" onclick="event.stopPropagation()">Open &#8594;</a></div>
+          </div>
+        </div>
+        <div class="mc-wrap" style="--acc:var(--bl);--icobg:var(--blg)" onclick="flipCard(this)">
+          <div class="mc-inner">
+            <div class="mc-front"><div class="mc-f-top"><div class="mc-ico">&#128202;</div><span class="badge b-live">Live</span></div><div class="mc-cat">Workforce</div><div class="mc-name">CW Intelligence</div><div class="mc-preview">CW spend, rate trends, and supplier performance. The full program picture.</div><div class="mc-flip-hint">&#8635;</div></div>
+            <div class="mc-back"><div class="mc-b-label">Workforce</div><div class="mc-b-desc">Program-wide CW visibility — blended rates, spend by supplier, and performance signals.</div><a class="mc-b-cta" href="../page_cw_intel.html" onclick="event.stopPropagation()">Open &#8594;</a></div>
+          </div>
+        </div>
+        <div class="mc-wrap" style="--acc:var(--bl);--icobg:var(--blg)" onclick="flipCard(this)">
+          <div class="mc-inner">
+            <div class="mc-front"><div class="mc-f-top"><div class="mc-ico">&#128203;</div><span class="badge b-live">Live</span></div><div class="mc-cat">Workforce</div><div class="mc-name">SOW Estimator</div><div class="mc-preview">Upload a SOW for instant role mapping, rate validation, and cost benchmarking.</div><div class="mc-flip-hint">&#8635;</div></div>
+            <div class="mc-back"><div class="mc-b-label">Workforce</div><div class="mc-b-desc">PDF or DOCX upload. Claude reads the SOW, extracts roles, auto-suggests rates, and flags mismatches.</div><a class="mc-b-cta" href="../sow_estimator.html" onclick="event.stopPropagation()">Open &#8594;</a></div>
+          </div>
+        </div>
+        <div class="mc-wrap" style="--acc:var(--bl);--icobg:var(--blg)" onclick="flipCard(this)">
+          <div class="mc-inner">
+            <div class="mc-front"><div class="mc-f-top"><div class="mc-ico">&#9878;&#65039;</div><span class="badge b-live">Live</span></div><div class="mc-cat">Workforce</div><div class="mc-name">Governance Queue</div><div class="mc-preview">Active governance actions, compliance tracking, and escalation pipeline.</div><div class="mc-flip-hint">&#8635;</div></div>
+            <div class="mc-back"><div class="mc-b-label">Workforce</div><div class="mc-b-desc">Compliance flags, contract actions, escalation paths, and commitment tracking across the portfolio.</div><a class="mc-b-cta" href="../page_governance.html" onclick="event.stopPropagation()">Open &#8594;</a></div>
+          </div>
+        </div>
+        <div class="mc-wrap" style="--acc:var(--bl);--icobg:var(--blg)" onclick="flipCard(this)">
+          <div class="mc-inner">
+            <div class="mc-front"><div class="mc-f-top"><div class="mc-ico">&#128680;</div><span class="badge b-live">Live</span></div><div class="mc-cat">Workforce</div><div class="mc-name">Pillar Alerts</div><div class="mc-preview">27 active alerts — renewal risk, governance flags, and commercial signals by pillar.</div><div class="mc-flip-hint">&#8635;</div></div>
+            <div class="mc-back"><div class="mc-b-label">Workforce</div><div class="mc-b-desc">Cross-pillar alert feed for renewal risk, governance flags, and commercial signals. Triaged by severity.</div><a class="mc-b-cta" href="../page_pillar_alerts.html" onclick="event.stopPropagation()">Open &#8594;</a></div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- VENDOR: Renewal Horizon -->
-  <div class="mc-wrap" data-cat="vendor" style="--acc:var(--vi);--icobg:var(--vg)" onclick="flipCard(this)">
-    <div class="mc-inner">
-      <div class="mc-front">
-        <div class="mc-f-top">
-          <div class="mc-ico">&#128197;</div>
-          <div class="mc-badges"><span class="badge b-live">Live</span><span class="mc-cat">Vendor</span></div>
-        </div>
-        <div class="mc-name">Renewal Horizon</div>
-        <div class="mc-flip-hint">↻ tap for details</div>
+  <div class="sec-panel p-ops" id="sec-ops" style="--pc:var(--tl)">
+    <div class="sec-panel-content">
+      <div class="sec-label-row">
+        <span class="sec-label-dot" style="background:var(--tl)"></span>
+        <span class="sec-label-name">Ops &amp; Strategy</span>
+        <span class="sec-label-count">2 modules</span>
+        <div class="sec-label-line"></div>
       </div>
-      <div class="mc-back">
-        <div class="mc-b-label">Vendor Intelligence</div>
-        <div class="mc-b-desc">Upcoming renewals with smart filtering, risk flags, and negotiation readiness scores across your vendor portfolio.</div>
-        <a class="mc-b-cta" href="../page_renewal.html" onclick="event.stopPropagation()">Open module →</a>
+      <div class="sec-grid g1">
+        <div class="mc-wrap" style="--acc:var(--tl);--icobg:var(--tlg)" onclick="flipCard(this)">
+          <div class="mc-inner">
+            <div class="mc-front"><div class="mc-f-top"><div class="mc-ico">&#127963;</div><span class="badge b-live">Live</span></div><div class="mc-cat">Strategy</div><div class="mc-name">Pillar Intelligence</div><div class="mc-preview">Spend, risk, and savings across all 9 DET engineering pillars — the view that contextualizes every vendor decision.</div><div class="mc-flip-hint">&#8635;</div></div>
+            <div class="mc-back"><div class="mc-b-label">Ops &amp; Strategy</div><div class="mc-b-desc">Cross-pillar spend and risk intelligence — where the money is, where risk concentrates, and where savings sit.</div><a class="mc-b-cta" href="../page_pillar.html" onclick="event.stopPropagation()">Open &#8594;</a></div>
+          </div>
+        </div>
+        <div class="mc-wrap" style="--acc:var(--tl);--icobg:var(--tlg)" onclick="flipCard(this)">
+          <div class="mc-inner">
+            <div class="mc-front"><div class="mc-f-top"><div class="mc-ico">&#127914;</div><span class="badge b-live">Live</span></div><div class="mc-cat">Strategy</div><div class="mc-name">Category Intelligence</div><div class="mc-preview">Market positioning, concentration risk, and category-level renewal strategy above the individual vendor.</div><div class="mc-flip-hint">&#8635;</div></div>
+            <div class="mc-back"><div class="mc-b-label">Ops &amp; Strategy</div><div class="mc-b-desc">Category-level strategy — market positioning, concentration risk scoring, and renewal strategy by category.</div><a class="mc-b-cta" href="../page_category_intel.html" onclick="event.stopPropagation()">Open &#8594;</a></div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- VENDOR: Governance Queue -->
-  <div class="mc-wrap" data-cat="vendor" style="--acc:var(--vi);--icobg:var(--vg)" onclick="flipCard(this)">
-    <div class="mc-inner">
-      <div class="mc-front">
-        <div class="mc-f-top">
-          <div class="mc-ico">&#9878;&#65039;</div>
-          <div class="mc-badges"><span class="badge b-live">Live</span><span class="mc-cat">Vendor</span></div>
-        </div>
-        <div class="mc-name">Governance Queue</div>
-        <div class="mc-flip-hint">↻ tap for details</div>
+  <!-- ROW 2: 2 wider panels -->
+
+  <div class="sec-panel p-vendor" id="sec-vendor" style="--pc:var(--vi)">
+    <div class="sec-panel-content">
+      <div class="sec-label-row">
+        <span class="sec-label-dot" style="background:var(--vi)"></span>
+        <span class="sec-label-name">Vendor Intelligence</span>
+        <span class="sec-label-count">3 modules</span>
+        <div class="sec-label-line"></div>
       </div>
-      <div class="mc-back">
-        <div class="mc-b-label">Vendor Intelligence</div>
-        <div class="mc-b-desc">Active governance actions, compliance tracking, and escalation pipeline for vendor contracts and commitments.</div>
-        <a class="mc-b-cta" href="../page_governance.html" onclick="event.stopPropagation()">Open module →</a>
+      <div class="sec-grid g3">
+        <div class="mc-wrap" style="--acc:var(--vi);--icobg:var(--vg)" onclick="flipCard(this)">
+          <div class="mc-inner">
+            <div class="mc-front"><div class="mc-f-top"><div class="mc-ico">&#128218;</div><span class="badge b-live">Live</span></div><div class="mc-cat">Vendor</div><div class="mc-name">Vendor Registry</div><div class="mc-preview">1,375+ vendors with 360 dossiers, risk scores, portal submissions, and category intelligence.</div><div class="mc-flip-hint">&#8635;</div></div>
+            <div class="mc-back"><div class="mc-b-label">Vendor</div><div class="mc-b-desc">The authoritative vendor database — full profiles, category tags, risk scores, and cross-linked dossier access.</div><a class="mc-b-cta" href="../vendor_registry.html" onclick="event.stopPropagation()">Open &#8594;</a></div>
+          </div>
+        </div>
+        <div class="mc-wrap" style="--acc:var(--vi);--icobg:var(--vg)" onclick="flipCard(this)">
+          <div class="mc-inner">
+            <div class="mc-front"><div class="mc-f-top"><div class="mc-ico">&#127758;</div><span class="badge b-live">Live</span></div><div class="mc-cat">Vendor</div><div class="mc-name">Vendor Landscape</div><div class="mc-preview">External health signals, M&amp;A watch, and market positioning — the view the vendor won't give you.</div><div class="mc-flip-hint">&#8635;</div></div>
+            <div class="mc-back"><div class="mc-b-label">Vendor</div><div class="mc-b-desc">External signals on vendor financial health, M&amp;A activity, and competitive positioning.</div><a class="mc-b-cta" href="../page_market.html" onclick="event.stopPropagation()">Open &#8594;</a></div>
+          </div>
+        </div>
+        <div class="mc-wrap" style="--acc:var(--vi);--icobg:var(--vg)" onclick="flipCard(this)">
+          <div class="mc-inner">
+            <div class="mc-front"><div class="mc-f-top"><div class="mc-ico">&#128279;</div><span class="badge b-live">Live</span></div><div class="mc-cat">Vendor</div><div class="mc-name">M&amp;A Tracker</div><div class="mc-preview">Informatica portfolio transition — vendor disposition, integration status, and commercial impact.</div><div class="mc-flip-hint">&#8635;</div></div>
+            <div class="mc-back"><div class="mc-b-label">Vendor</div><div class="mc-b-desc">Tracks the full Informatica M&amp;A portfolio — vendor disposition decisions, timelines, and downstream exposure.</div><a class="mc-b-cta" href="../page_ma.html" onclick="event.stopPropagation()">Open &#8594;</a></div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- VENDOR: TCO Calculator -->
-  <div class="mc-wrap" data-cat="vendor" style="--acc:var(--vi);--icobg:var(--vg)" onclick="flipCard(this)">
-    <div class="mc-inner">
-      <div class="mc-front">
-        <div class="mc-f-top">
-          <div class="mc-ico">&#128200;</div>
-          <div class="mc-badges"><span class="badge b-live">Live</span><span class="mc-cat">Vendor</span></div>
-        </div>
-        <div class="mc-name">TCO Calculator</div>
-        <div class="mc-flip-hint">↻ tap for details</div>
+  <div class="sec-panel p-meeting" id="sec-meeting" style="--pc:var(--pk)">
+    <div class="sec-panel-content">
+      <div class="sec-label-row">
+        <span class="sec-label-dot" style="background:var(--pk)"></span>
+        <span class="sec-label-name">Meeting Intelligence</span>
+        <span class="sec-label-count">2 modules</span>
+        <div class="sec-label-line"></div>
       </div>
-      <div class="mc-back">
-        <div class="mc-b-label">Vendor Intelligence</div>
-        <div class="mc-b-desc">True cost modeling with complexity scoring, risk-adjusted totals, and build-vs-buy analysis for any vendor engagement.</div>
-        <a class="mc-b-cta" href="../page_tco.html" onclick="event.stopPropagation()">Open module →</a>
+      <div class="quorum-row">
+        <div class="mc-wrap" style="--acc:var(--pk);--icobg:var(--pkg)" onclick="flipCard(this)">
+          <div class="mc-inner">
+            <div class="mc-front"><div class="mc-f-top"><div class="mc-ico">&#127908;</div><span class="badge b-new">New</span></div><div class="mc-cat">Voice Intelligence</div><div class="mc-name">Live Meeting Assistant</div><div class="mc-preview">Real-time intelligence in the room. Surfaces decisions, gaps, and next moves as the conversation unfolds.</div><div class="mc-flip-hint">&#8635;</div></div>
+            <div class="mc-back"><div class="mc-b-label">Meeting Intelligence</div><div class="mc-b-desc">Meeting mode surfaces the right questions as the conversation unfolds. Speech Prep mode anticipates what your audience will ask before you go on stage.</div><a class="mc-b-cta" href="http://localhost:3000" target="_blank" onclick="event.stopPropagation()">Launch &#8594;</a></div>
+          </div>
+        </div>
+        <div class="mc-wrap soon" style="--acc:var(--pk);--icobg:var(--pkg)">
+          <div class="mc-inner">
+            <div class="mc-front"><div class="mc-f-top"><div class="mc-ico">&#128276;</div><span class="badge b-soon">Pending IT</span></div><div class="mc-cat">Voice Intelligence</div><div class="mc-name">Meeting Connector</div><div class="mc-preview">Chrome extension that auto-captures live captions from Meet, Zoom &amp; Teams — feeds Quorum without manual paste.</div></div>
+            <div class="mc-back"><div class="mc-b-label">Meeting Intelligence</div><div class="mc-b-desc">Browser extension that captures live captions and pipes them to Quorum in real time. Eliminates the manual paste workflow entirely.</div><span class="mc-b-soon">IT approval pending</span></div>
+          </div>
+        </div>
+        <div class="quorum-billboard">
+          <div class="qb-tag">New in Studio &middot; Voice-First</div>
+          <div class="qb-title">The room hears everything.<br>Quorum decides what matters.</div>
+          <div class="qb-desc">Live meeting intelligence powered by Claude — real-time decisions, gap detection, and next-move clarity without leaving the conversation.</div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- VENDOR: Vendor 360 Dossier -->
-  <div class="mc-wrap" data-cat="vendor" style="--acc:var(--vi);--icobg:var(--vg)" onclick="flipCard(this)">
-    <div class="mc-inner">
-      <div class="mc-front">
-        <div class="mc-f-top">
-          <div class="mc-ico">&#128269;</div>
-          <div class="mc-badges"><span class="badge b-live">Live</span><span class="mc-cat">Vendor</span></div>
+  <!-- ROW 3: On Deck full-width -->
+  <div class="sec-panel p-ondeck" id="sec-ondeck" style="--pc:var(--t2)">
+    <div class="sec-panel-content">
+      <div class="sec-label-row">
+        <span class="sec-label-dot" style="background:var(--t2)"></span>
+        <span class="sec-label-name" style="color:var(--t2)">On Deck</span>
+        <span class="sec-label-count">Coming soon</span>
+        <div class="sec-label-line" style="background:rgba(255,255,255,0.05)"></div>
+      </div>
+      <div style="padding:14px 4px 6px;display:flex;align-items:center;gap:14px">
+        <div style="font-size:28px;opacity:0.2">&#43;</div>
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--t1);margin-bottom:3px">New modules ship here first</div>
+          <div style="font-size:10px;color:var(--t2);line-height:1.6">The Studio grows with the program. As new intelligence tools are ready, they land here before they graduate to a full section.</div>
         </div>
-        <div class="mc-name">Vendor 360 Dossier</div>
-        <div class="mc-flip-hint">↻ tap for details</div>
-      </div>
-      <div class="mc-back">
-        <div class="mc-b-label">Vendor Intelligence</div>
-        <div class="mc-b-desc">Deep-dive intelligence — performance history, risk profile, contract timeline, and strategic posture in one unified view.</div>
-        <a class="mc-b-cta" href="../vendor_detail.html" onclick="event.stopPropagation()">Open module →</a>
-      </div>
-    </div>
-  </div>
-
-  <!-- WORKFORCE: Demand Planning -->
-  <div class="mc-wrap" data-cat="workforce" style="--acc:var(--bl);--icobg:var(--blg)" onclick="flipCard(this)">
-    <div class="mc-inner">
-      <div class="mc-front">
-        <div class="mc-f-top">
-          <div class="mc-ico">&#128101;</div>
-          <div class="mc-badges"><span class="badge b-live">Live</span><span class="mc-cat">Workforce</span></div>
-        </div>
-        <div class="mc-name">Demand Planning</div>
-        <div class="mc-flip-hint">↻ tap for details</div>
-      </div>
-      <div class="mc-back">
-        <div class="mc-b-label">Workforce Intelligence</div>
-        <div class="mc-b-desc">HC 70/30 FTE/CW ratio enforcement with ceiling line, ratio card, and risk flagging for headcount compliance.</div>
-        <a class="mc-b-cta" href="../page_command_center.html" onclick="event.stopPropagation()">Open module →</a>
-      </div>
-    </div>
-  </div>
-
-  <!-- WORKFORCE: SOW Estimator -->
-  <div class="mc-wrap" data-cat="workforce" style="--acc:var(--bl);--icobg:var(--blg)" onclick="flipCard(this)">
-    <div class="mc-inner">
-      <div class="mc-front">
-        <div class="mc-f-top">
-          <div class="mc-ico">&#128196;</div>
-          <div class="mc-badges"><span class="badge b-live">Live</span><span class="mc-cat">Workforce</span></div>
-        </div>
-        <div class="mc-name">SOW Estimator</div>
-        <div class="mc-flip-hint">↻ tap for details</div>
-      </div>
-      <div class="mc-back">
-        <div class="mc-b-label">Workforce Intelligence</div>
-        <div class="mc-b-desc">Upload SOW documents for instant role mapping, rate validation, and cost benchmarking against market data.</div>
-        <a class="mc-b-cta" href="../sow_estimator.html" onclick="event.stopPropagation()">Open module →</a>
-      </div>
-    </div>
-  </div>
-
-  <!-- WORKFORCE: CW Intelligence -->
-  <div class="mc-wrap" data-cat="workforce" style="--acc:var(--bl);--icobg:var(--blg)" onclick="flipCard(this)">
-    <div class="mc-inner">
-      <div class="mc-front">
-        <div class="mc-f-top">
-          <div class="mc-ico">&#128202;</div>
-          <div class="mc-badges"><span class="badge b-live">Live</span><span class="mc-cat">Workforce</span></div>
-        </div>
-        <div class="mc-name">CW Intelligence</div>
-        <div class="mc-flip-hint">↻ tap for details</div>
-      </div>
-      <div class="mc-back">
-        <div class="mc-b-label">Workforce Intelligence</div>
-        <div class="mc-b-desc">Contingent workforce spend analysis, rate trends, and supplier performance visibility across your program.</div>
-        <a class="mc-b-cta" href="../page_cw_intel.html" onclick="event.stopPropagation()">Open module →</a>
-      </div>
-    </div>
-  </div>
-
-  <!-- FINANCIAL: ROI Scorecard -->
-  <div class="mc-wrap" data-cat="financial" style="--acc:var(--gd);--icobg:var(--gdg)" onclick="flipCard(this)">
-    <div class="mc-inner">
-      <div class="mc-front">
-        <div class="mc-f-top">
-          <div class="mc-ico">&#127942;</div>
-          <div class="mc-badges"><span class="badge b-live">Live</span><span class="mc-cat">Financial</span></div>
-        </div>
-        <div class="mc-name">ROI Scorecard</div>
-        <div class="mc-flip-hint">↻ tap for details</div>
-      </div>
-      <div class="mc-back">
-        <div class="mc-b-label">Financial Intelligence</div>
-        <div class="mc-b-desc">Quantify AI and vendor tool value with time saved, cost per output, and complexity-adjusted ROI scoring.</div>
-        <a class="mc-b-cta" href="../roi_value_scorecard.html" onclick="event.stopPropagation()">Open module →</a>
-      </div>
-    </div>
-  </div>
-
-  <!-- FINANCIAL: Rate Benchmarks -->
-  <div class="mc-wrap" data-cat="financial" style="--acc:var(--gd);--icobg:var(--gdg)" onclick="flipCard(this)">
-    <div class="mc-inner">
-      <div class="mc-front">
-        <div class="mc-f-top">
-          <div class="mc-ico">&#128176;</div>
-          <div class="mc-badges"><span class="badge b-live">Live</span><span class="mc-cat">Financial</span></div>
-        </div>
-        <div class="mc-name">Rate Benchmarks</div>
-        <div class="mc-flip-hint">↻ tap for details</div>
-      </div>
-      <div class="mc-back">
-        <div class="mc-b-label">Financial Intelligence</div>
-        <div class="mc-b-desc">Market rate intelligence for vendor roles, blended rates, and competitive positioning across job families.</div>
-        <a class="mc-b-cta" href="../page_rate_benchmarks.html" onclick="event.stopPropagation()">Open module →</a>
-      </div>
-    </div>
-  </div>
-
-  <!-- FINANCIAL: Spend Analysis -->
-  <div class="mc-wrap" data-cat="financial" style="--acc:var(--gd);--icobg:var(--gdg)" onclick="flipCard(this)">
-    <div class="mc-inner">
-      <div class="mc-front">
-        <div class="mc-f-top">
-          <div class="mc-ico">&#128184;</div>
-          <div class="mc-badges"><span class="badge b-live">Live</span><span class="mc-cat">Financial</span></div>
-        </div>
-        <div class="mc-name">Spend Analysis</div>
-        <div class="mc-flip-hint">↻ tap for details</div>
-      </div>
-      <div class="mc-back">
-        <div class="mc-b-label">Financial Intelligence</div>
-        <div class="mc-b-desc">Portfolio spend visibility across categories, vendors, and fiscal quarters with trend analysis and anomaly flags.</div>
-        <a class="mc-b-cta" href="../page_spend_analysis.html" onclick="event.stopPropagation()">Open module →</a>
-      </div>
-    </div>
-  </div>
-
-  <!-- OPS: AI Strategy & Ops -->
-  <div class="mc-wrap" data-cat="ops" style="--acc:var(--tl);--icobg:var(--tlg)" onclick="flipCard(this)">
-    <div class="mc-inner">
-      <div class="mc-front">
-        <div class="mc-f-top">
-          <div class="mc-ico">&#129504;</div>
-          <div class="mc-badges"><span class="badge b-live">Live</span><span class="mc-cat">Strategy</span></div>
-        </div>
-        <div class="mc-name">AI Strategy &amp; Ops</div>
-        <div class="mc-flip-hint">↻ tap for details</div>
-      </div>
-      <div class="mc-back">
-        <div class="mc-b-label">Operations &amp; Strategy</div>
-        <div class="mc-b-desc">AI use case library, operating model, investment framework, and vendor registry for the enterprise AI program.</div>
-        <a class="mc-b-cta" href="../ai_strategy_ops.html" onclick="event.stopPropagation()">Open module →</a>
-      </div>
-    </div>
-  </div>
-
-  <!-- OPS: Category Intelligence -->
-  <div class="mc-wrap" data-cat="ops" style="--acc:var(--tl);--icobg:var(--tlg)" onclick="flipCard(this)">
-    <div class="mc-inner">
-      <div class="mc-front">
-        <div class="mc-f-top">
-          <div class="mc-ico">&#127914;</div>
-          <div class="mc-badges"><span class="badge b-live">Live</span><span class="mc-cat">Strategy</span></div>
-        </div>
-        <div class="mc-name">Category Intelligence</div>
-        <div class="mc-flip-hint">↻ tap for details</div>
-      </div>
-      <div class="mc-back">
-        <div class="mc-b-label">Operations &amp; Strategy</div>
-        <div class="mc-b-desc">Strategic vendor category analysis — market positioning, concentration risk, and category-level renewal strategy.</div>
-        <a class="mc-b-cta" href="../page_category_intel.html" onclick="event.stopPropagation()">Open module →</a>
-      </div>
-    </div>
-  </div>
-
-  <!-- SOON: Supplier Portal -->
-  <div class="mc-wrap soon" data-cat="soon" style="--acc:var(--t2);--icobg:rgba(255,255,255,0.03)">
-    <div class="mc-inner">
-      <div class="mc-front">
-        <div class="mc-f-top">
-          <div class="mc-ico">&#127970;</div>
-          <div class="mc-badges"><span class="badge b-soon">Coming Soon</span><span class="mc-cat" style="color:var(--t2)">Vendor</span></div>
-        </div>
-        <div class="mc-name">Supplier Portal</div>
-        <div class="mc-flip-hint">&nbsp;</div>
-      </div>
-      <div class="mc-back">
-        <div class="mc-b-label" style="color:var(--t2)">On Deck</div>
-        <div class="mc-b-desc">Vendor-facing portal for form submissions, rate attestations, and document upload — integrated with the intelligence layer.</div>
-        <span class="mc-b-soon">In planning</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- SOON: Meeting Connector -->
-  <div class="mc-wrap soon" data-cat="soon" style="--acc:var(--t2);--icobg:rgba(255,255,255,0.03)">
-    <div class="mc-inner">
-      <div class="mc-front">
-        <div class="mc-f-top">
-          <div class="mc-ico">&#128279;</div>
-          <div class="mc-badges"><span class="badge b-soon">Pending IT</span><span class="mc-cat" style="color:var(--t2)">Meeting</span></div>
-        </div>
-        <div class="mc-name">Meeting Connector</div>
-        <div class="mc-flip-hint">&nbsp;</div>
-      </div>
-      <div class="mc-back">
-        <div class="mc-b-label" style="color:var(--t2)">On Deck</div>
-        <div class="mc-b-desc">Chrome extension for auto-capture of live captions from Meet, Zoom, and Teams — feeds Quorum in real time.</div>
-        <span class="mc-b-soon">IT approval pending</span>
       </div>
     </div>
   </div>
 
 </div>
 
-<!-- FOOTER -->
 <div class="foot">
-  <div class="foot-l"><strong>Intelligence Studio</strong> &mdash; Enterprise &amp; AI Technology &middot; DA&amp;O &middot; Powered by Claude &middot; <span id="sf-footer-q"></span></div>
-  <div class="foot-tags">
-    <span class="ft">Claude-Powered</span>
-    <span class="ft">DA&amp;O</span>
-    <span class="ft" id="sf-footer-tag"></span>
-    <span class="ft">Internal Use Only</span>
-  </div>
+  <span class="foot-l"><strong>Intelligence Studio</strong> &middot; Internal Use Only &middot; <span id="sf-footer-q"></span></span>
+  <span class="foot-l">Powered by Claude</span>
 </div>
 
+<script src="../assets/data.js"></script>
 <script>
-function getSFQuarter(){
-  var d=new Date(),m=d.getMonth(),y=d.getFullYear(),fy,q;
-  if(m===0){fy=y;q=4;}
-  else{fy=y+1;if(m<=3)q=1;else if(m<=6)q=2;else if(m<=9)q=3;else q=4;}
-  return'FY'+String(fy).slice(2)+' Q'+q;
-}
 (function(){
+  function getSFQ(){
+    var d=new Date(),m=d.getMonth(),y=d.getFullYear(),fy,q;
+    if(m===0){fy=y;q=4;}else{fy=y+1;if(m<=3)q=1;else if(m<=6)q=2;else if(m<=9)q=3;else q=4;}
+    return 'FY'+String(fy).slice(2)+' Q'+q;
+  }
   var months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  var d=new Date();
-  var chip=document.getElementById('today-chip');if(chip)chip.textContent=months[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear();
-  var sfq=getSFQuarter();
-  var lc=document.getElementById('sf-live-chip');if(lc)lc.textContent=sfq+' · Live';
-  var fq=document.getElementById('fyq');if(fq)fq.textContent=sfq;
-  var ff=document.getElementById('sf-footer-q');if(ff)ff.textContent=sfq;
-  var ft=document.getElementById('sf-footer-tag');if(ft)ft.textContent=sfq;
-  var saved=localStorage.getItem('is-theme');if(saved)document.documentElement.dataset.theme=saved;
+  var now=new Date();
+  var chip=document.getElementById('today-chip');
+  if(chip) chip.textContent=months[now.getMonth()]+' '+now.getDate()+', '+now.getFullYear();
+  var sfq=getSFQ();
+  var lc=document.getElementById('sf-live-chip'); if(lc) lc.textContent=sfq+' · Live';
+  var ff=document.getElementById('sf-footer-q'); if(ff) ff.textContent=sfq;
+  var saved=localStorage.getItem('is-theme'); if(saved) document.documentElement.dataset.theme=saved;
+
+  var vd=window.VER_DATA||{};
+  var renewals=vd.renewals||[];
+  var rUrgent=renewals.filter(function(r){return r.days<=90;}).length;
+  var rCritical=renewals.filter(function(r){return r.days>90&&r.risk==='High';}).length;
+  var rWatch=renewals.filter(function(r){return r.risk==='Medium';}).length;
+  var rPlanned=renewals.filter(function(r){return r.risk==='Low';}).length;
+  var rTotal=renewals.length||14;
+  var rValue=Math.round(renewals.reduce(function(s,r){return s+(r.value||0);},0))||122;
+  var LIVE=26,TOTAL=28;
+
+  var aiSpend=[
+    {mo:'Aug',val:18400},{mo:'Sep',val:21200},{mo:'Oct',val:24700},
+    {mo:'Nov',val:28100},{mo:'Dec',val:31500}
+  ];
+  var aiCur=aiSpend[aiSpend.length-1];
+  var aiPrev=aiSpend[aiSpend.length-2];
+  var aiMoM=Math.round((aiCur.val-aiPrev.val)/aiPrev.val*100);
+  var aiMax=Math.max.apply(null,aiSpend.map(function(d){return d.val;}));
+
+  var aiSources=[
+    {name:'Claude',val:19200,color:'rgba(129,140,248,0.9)'},
+    {name:'Copilot',val:7400,color:'rgba(56,189,248,0.85)'},
+    {name:'Tableau AI',val:3100,color:'rgba(192,38,168,0.75)'},
+    {name:'Other',val:1800,color:'rgba(100,116,139,0.5)'}
+  ];
+  var aiSrcMax=Math.max.apply(null,aiSources.map(function(s){return s.val;}));
+
+  function mk(tag,cls){var el=document.createElement(tag);if(cls)el.className=cls;return el;}
+  function fmt(v){return v>=1000?'$'+(v/1000).toFixed(1)+'K':'$'+v;}
+
+  var kpi=document.getElementById('hero-kpi');
+  if(!kpi) return;
+
+  // ── TILE 1: Renewal Pipeline ──────────────────────────────
+  var t1=mk('div','hk-stat');
+  var t1top=mk('div','hk-top');
+  var t1meta=mk('div','hk-meta');
+  var e1=mk('div','hk-eyebrow'); e1.textContent='Renewal Pipeline'; t1meta.appendChild(e1);
+  var n1=mk('div','hk-num'); n1.textContent=String(rTotal); t1meta.appendChild(n1);
+  var l1=mk('div','hk-label'); l1.textContent='Active Renewals'; t1meta.appendChild(l1);
+  var s1=mk('div','hk-sub'); s1.textContent='$'+rValue+'M exposure'; t1meta.appendChild(s1);
+  t1top.appendChild(t1meta);
+  var urgDeg=rTotal>0?(rUrgent/rTotal*360):0;
+  var critDeg=rTotal>0?((rUrgent+rCritical)/rTotal*360):0;
+  var watchDeg=rTotal>0?((rUrgent+rCritical+rWatch)/rTotal*360):360;
+  var donut=mk('div','hk-donut');
+  donut.style.background='conic-gradient(rgba(239,68,68,0.9) 0deg '+urgDeg+'deg,rgba(217,119,6,0.85) '+urgDeg+'deg '+critDeg+'deg,rgba(59,130,246,0.75) '+critDeg+'deg '+watchDeg+'deg,rgba(100,116,139,0.3) '+watchDeg+'deg 360deg)';
+  var dhole=mk('div','hk-donut-hole');
+  var dnum=mk('div','hk-donut-n'); dnum.textContent=String(rTotal);
+  dhole.appendChild(dnum); donut.appendChild(dhole);
+  t1top.appendChild(donut); t1.appendChild(t1top);
+  var bar1=mk('div','hk-bar');
+  [{flex:rUrgent,bg:'rgba(239,68,68,0.9)'},{flex:rCritical,bg:'rgba(217,119,6,0.85)'},{flex:rWatch,bg:'rgba(59,130,246,0.75)'},{flex:rPlanned,bg:'rgba(100,116,139,0.3)'}].forEach(function(it){
+    if(!it.flex)return;
+    var seg=mk('div','hk-seg'); seg.style.flex=String(it.flex); seg.style.background=it.bg; bar1.appendChild(seg);
+  });
+  t1.appendChild(bar1);
+  var leg1=mk('div','hk-legend');
+  [{lbl:'Urgent',bg:'rgba(239,68,68,0.9)'},{lbl:'Critical',bg:'rgba(217,119,6,0.85)'},{lbl:'Watch',bg:'rgba(59,130,246,0.75)'},{lbl:'Planned',bg:'rgba(100,116,139,0.3)'}].forEach(function(it){
+    var kl=mk('span','hkl'); var dot=mk('span','hkl-dot'); dot.style.background=it.bg;
+    kl.appendChild(dot); kl.appendChild(document.createTextNode(it.lbl)); leg1.appendChild(kl);
+  });
+  t1.appendChild(leg1);
+
+  // Top 6 active engagements
+  var fallbackRenewals=[
+    {name:'Informatica',days:28,risk:'High'},{name:'ServiceNow',days:45,risk:'High'},
+    {name:'Tableau',days:67,risk:'Medium'},{name:'GitHub',days:89,risk:'Medium'},
+    {name:'Snowflake',days:112,risk:'Low'},{name:'DataRobot',days:134,risk:'Low'}
+  ];
+  var topRenewals=renewals.slice().sort(function(a,b){return (a.days||999)-(b.days||999);}).slice(0,6);
+  // normalize property name — data.js may use vendor, vendorName, or name
+  topRenewals=topRenewals.map(function(r,i){
+    return {name:r.vendor||r.vendorName||r.name||fallbackRenewals[i].name,days:r.days||fallbackRenewals[i].days,risk:r.risk||fallbackRenewals[i].risk};
+  });
+  if(!topRenewals.length) topRenewals=fallbackRenewals;
+  var engLabel=mk('div','hk-eyebrow'); engLabel.textContent='Active Engagements'; engLabel.style.marginTop='5px'; t1.appendChild(engLabel);
+  topRenewals.forEach(function(r){
+    var row=mk('div','hk-eng-row');
+    var dot=mk('div','hk-eng-dot');
+    dot.style.background=r.days<=60?'rgba(239,68,68,0.9)':r.days<=90?'rgba(217,119,6,0.85)':'rgba(59,130,246,0.75)';
+    var nm=mk('div','hk-eng-name'); nm.textContent=r.name;
+    var dy=mk('div','hk-eng-days'); dy.textContent=r.days+' days';
+    row.appendChild(dot); row.appendChild(nm); row.appendChild(dy);
+    t1.appendChild(row);
+  });
+  kpi.appendChild(t1);
+
+  // ── TILE 2: AI Cost Monitor ───────────────────────────────
+  var t2=mk('div','hk-stat');
+  var t2meta=mk('div','hk-meta');
+  var e2=mk('div','hk-eyebrow'); e2.textContent='AI Cost Monitor'; t2meta.appendChild(e2);
+  var n2=mk('div','hk-num'); n2.textContent='$'+(aiCur.val/1000).toFixed(1)+'K'; t2meta.appendChild(n2);
+  var l2=mk('div','hk-label'); l2.textContent='Dec Spend'; t2meta.appendChild(l2);
+  var s2=mk('div','hk-sub'); s2.textContent='+'+aiMoM+'% month-over-month'; t2meta.appendChild(s2);
+  t2.appendChild(t2meta);
+  var spkBars=mk('div','hk-spk-bars');
+  var spkLbls=mk('div','hk-spk-labels');
+  aiSpend.forEach(function(d,i){
+    var b=mk('div','hk-spk-b'); b.style.height=Math.round((d.val/aiMax)*22)+4+'px';
+    if(i===aiSpend.length-1) b.classList.add('cur');
+    spkBars.appendChild(b);
+    var ml=mk('div','hk-spk-mo'); ml.textContent=d.mo; spkLbls.appendChild(ml);
+  });
+  t2.appendChild(spkBars); t2.appendChild(spkLbls);
+  var srcLabel=mk('div','hk-eyebrow'); srcLabel.textContent='By source — Dec'; srcLabel.style.marginTop='4px'; t2.appendChild(srcLabel);
+  aiSources.forEach(function(src){
+    var row=mk('div','hk-src-row');
+    var nm=mk('div','hk-src-name'); nm.textContent=src.name; row.appendChild(nm);
+    var track=mk('div','hk-src-track');
+    var fill=mk('div','hk-src-fill'); fill.style.width=Math.round(src.val/aiSrcMax*100)+'%'; fill.style.background=src.color;
+    track.appendChild(fill); row.appendChild(track);
+    var amt=mk('div','hk-src-amt'); amt.textContent=fmt(src.val); row.appendChild(amt);
+    t2.appendChild(row);
+  });
+  kpi.appendChild(t2);
+
+  // ── TILE 3: Platform Coverage ─────────────────────────────
+  var t3=mk('div','hk-stat');
+  var t3meta=mk('div','hk-meta');
+  var e3=mk('div','hk-eyebrow'); e3.textContent='Platform Coverage'; t3meta.appendChild(e3);
+  var n3=mk('div','hk-num'); n3.textContent=LIVE+' / '+TOTAL; t3meta.appendChild(n3);
+  var l3=mk('div','hk-label'); l3.textContent='Modules Live'; t3meta.appendChild(l3);
+  var s3=mk('div','hk-sub'); s3.textContent=(TOTAL-LIVE)+' in development'; t3meta.appendChild(s3);
+  t3.appendChild(t3meta);
+  var blurbWrap=mk('div'); blurbWrap.style.flex='1'; blurbWrap.style.display='flex'; blurbWrap.style.alignItems='center';
+  var blurb=mk('div','hk-blurb'); blurb.textContent='Financial signals feed vendor risk scores, workforce ratios shape renewal positioning, and meeting intelligence closes the loop — every module built to connect.';
+  blurbWrap.appendChild(blurb); t3.appendChild(blurbWrap);
+  var prog=mk('div','hk-progbar');
+  var fill3=mk('div','hk-progfill'); fill3.style.width=Math.round(LIVE/TOTAL*100)+'%';
+  prog.appendChild(fill3); t3.appendChild(prog);
+  var leg3=mk('div','hk-legend');
+  var kl3a=mk('span','hkl'); var d3a=mk('span','hkl-dot'); d3a.style.background='linear-gradient(90deg,var(--vi),var(--bl))';
+  kl3a.appendChild(d3a); kl3a.appendChild(document.createTextNode(LIVE+' Live'));
+  var kl3b=mk('span','hkl'); var d3b=mk('span','hkl-dot'); d3b.style.background='rgba(100,116,139,0.4)';
+  kl3b.appendChild(d3b); kl3b.appendChild(document.createTextNode((TOTAL-LIVE)+' In Dev'));
+  leg3.appendChild(kl3a); leg3.appendChild(kl3b);
+  t3.appendChild(leg3); kpi.appendChild(t3);
 })();
 
 function toggleTheme(){
@@ -488,33 +601,21 @@ function toggleTheme(){
   html.dataset.theme=html.dataset.theme==='dark'?'light':'dark';
   localStorage.setItem('is-theme',html.dataset.theme);
 }
-
 function flipCard(wrap){
   var wasFlipped=wrap.classList.contains('flipped');
-  document.querySelectorAll('.mc-wrap.flipped').forEach(function(w){w.classList.remove('flipped')});
-  if(!wasFlipped)wrap.classList.add('flipped');
+  document.querySelectorAll('.mc-wrap.flipped').forEach(function(w){w.classList.remove('flipped');});
+  if(!wasFlipped) wrap.classList.add('flipped');
 }
-
-function filterMods(tab,cat){
-  document.querySelectorAll('.ftab').forEach(function(t){t.classList.remove('active')});
-  tab.classList.add('active');
-  document.querySelectorAll('.mc-wrap.flipped').forEach(function(w){w.classList.remove('flipped')});
-  var live=0,soon=0;
-  document.querySelectorAll('.mc-wrap').forEach(function(c){
-    var show=cat==='all'||c.dataset.cat===cat;
-    c.style.display=show?'':'none';
-    if(show){c.classList.contains('soon')?soon++:live++;}
-  });
-  var fc=document.getElementById('filter-ct');
-  if(fc){
-    var txt=live+(live===1?' module':' modules');
-    if(cat==='all'&&soon>0)txt+=' · '+soon+' coming soon';
-    fc.textContent=txt;
-  }
+function jumpTo(id,tab){
+  document.querySelectorAll('.ftab').forEach(function(t){t.classList.remove('active');});
+  var matchTab=tab||(id!=='top'?document.querySelector('.ftab[data-sec="'+id+'"]'):null);
+  if(matchTab) matchTab.classList.add('active');
+  if(id==='top'){document.getElementById('catalog').scrollTop=0;return;}
+  var el=document.getElementById(id);
+  if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
 }
-
 document.addEventListener('keydown',function(e){
-  if(e.key==='Escape')document.querySelectorAll('.mc-wrap.flipped').forEach(function(w){w.classList.remove('flipped')});
+  if(e.key==='Escape') document.querySelectorAll('.mc-wrap.flipped').forEach(function(w){w.classList.remove('flipped');});
 });
 </script>
 </body>
