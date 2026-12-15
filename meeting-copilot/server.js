@@ -184,8 +184,19 @@ app.get('/api/config', (req, res) => {
   });
 });
 
+function userRoleLabel(key) {
+  var labels = {
+    svp: 'an SVP or executive — sets direction, decides, holds accountability',
+    owner: 'a business owner — owns outcomes, dependencies, and commitments',
+    stakeholder: 'a stakeholder — informed and impacted, may be called to act',
+    facilitator: 'a meeting facilitator — keeps the meeting moving and on track',
+    participant: 'a general participant — contributing, learning, following along'
+  };
+  return labels[key] || key;
+}
+
 app.post('/api/suggest', async (req, res) => {
-  const { transcript, context, history, model } = req.body;
+  const { transcript, context, history, model, userRole } = req.body;
 
   let resolvedKey = process.env.ANTHROPIC_API_KEY;
   let baseUrl = 'https://api.anthropic.com';
@@ -204,6 +215,7 @@ app.post('/api/suggest', async (req, res) => {
   }
 
   const parts = [];
+  if (userRole) parts.push(`The person using this tool is ${userRoleLabel(userRole)}. Frame questions from their vantage point — calibrate assertiveness, focus, and question type for their role and level of authority.`);
   if (context && context.trim()) parts.push(`Meeting context:\n${context.trim()}`);
   if (history && history.trim()) parts.push(`Earlier in the meeting:\n${history.trim()}`);
   parts.push(`Latest transcript:\n${transcript.trim()}`);

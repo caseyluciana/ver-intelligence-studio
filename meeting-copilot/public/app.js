@@ -28,6 +28,14 @@ var prepMode = false;
 var extensionConnected = false;
 var extPollTimer = null;
 var lastExtWordCount = 0;
+var selectedRole = null;
+var ROLES = [
+  {key:'svp',      label:'SVP / Exec',      desc:'Sets direction, decides, holds accountability'},
+  {key:'owner',    label:'Business Owner',  desc:'Owns outcomes, dependencies, commitments'},
+  {key:'stakeholder', label:'Stakeholder',  desc:'Informed, impacted, may be called to act'},
+  {key:'facilitator', label:'Facilitator',  desc:'Keeps the meeting moving and on track'},
+  {key:'participant', label:'Participant',  desc:'Contributing, learning, following along'}
+];
 
 // ── Init ───────────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', function(){
@@ -51,6 +59,7 @@ document.addEventListener('DOMContentLoaded', function(){
   checkExtension();
   setInterval(checkExtension, 10000);
   setInterval(syncExtTranscript, 4000);
+  buildRolePills();
 });
 
 async function checkServerConfig(){
@@ -98,9 +107,13 @@ function loadSettings(){
   document.getElementById('model-select').value = model;
   document.getElementById('interval-select').value = interval;
   prepMode = localStorage.getItem('mc-prepmode') === 'true';
+  var tileMeeting = document.getElementById('tile-meeting');
+  var tilePrep = document.getElementById('tile-prep');
+  if(tileMeeting) tileMeeting.classList.toggle('active', !prepMode);
+  if(tilePrep) tilePrep.classList.toggle('active', prepMode);
+  var roleStrip = document.getElementById('role-strip');
+  if(roleStrip) roleStrip.style.display = prepMode ? 'none' : '';
   applyPrepSkin(prepMode);
-  var ps = document.getElementById('prepmode-select');
-  if(ps) ps.value = String(prepMode);
 }
 
 window.saveSettings = function(){
@@ -108,14 +121,54 @@ window.saveSettings = function(){
   var interval = document.getElementById('interval-select').value;
   localStorage.setItem('mc-model', model);
   localStorage.setItem('mc-interval', interval);
-  prepMode = document.getElementById('prepmode-select').value === 'true';
-  localStorage.setItem('mc-prepmode', String(prepMode));
-  applyPrepSkin(prepMode);
   var hint = document.getElementById('sp-hint');
-  hint.textContent = 'Saved.';
-  hint.style.color = 'var(--listening)';
-  hint.classList.add('show');
-  setTimeout(function(){ toggleSettings(); hint.classList.remove('show'); }, 800);
+  if(hint){
+    hint.textContent = 'Saved.';
+    hint.style.color = 'var(--listening)';
+    hint.classList.add('show');
+    setTimeout(function(){ toggleSettings(); hint.classList.remove('show'); }, 800);
+  } else {
+    toggleSettings();
+  }
+};
+
+function buildRolePills(){
+  var container = document.getElementById('role-pills');
+  if(!container) return;
+  ROLES.forEach(function(r){
+    var pill = document.createElement('button');
+    pill.className = 'role-pill';
+    pill.dataset.role = r.key;
+    var lbl = document.createElement('span');
+    lbl.className = 'rp-label';
+    lbl.textContent = r.label;
+    var desc = document.createElement('span');
+    desc.className = 'rp-desc';
+    desc.textContent = r.desc;
+    pill.appendChild(lbl);
+    pill.appendChild(desc);
+    pill.onclick = (function(key){ return function(){ selectRole(key); }; })(r.key);
+    container.appendChild(pill);
+  });
+}
+
+window.selectSessionMode = function(mode){
+  prepMode = (mode === 'prep');
+  localStorage.setItem('mc-prepmode', String(prepMode));
+  var tileMeeting = document.getElementById('tile-meeting');
+  var tilePrep = document.getElementById('tile-prep');
+  if(tileMeeting) tileMeeting.classList.toggle('active', !prepMode);
+  if(tilePrep) tilePrep.classList.toggle('active', prepMode);
+  var roleStrip = document.getElementById('role-strip');
+  if(roleStrip) roleStrip.style.display = prepMode ? 'none' : '';
+  applyPrepSkin(prepMode);
+};
+
+window.selectRole = function(key){
+  selectedRole = key;
+  document.querySelectorAll('.role-pill').forEach(function(p){
+    p.classList.toggle('active', p.dataset.role === key);
+  });
 };
 
 window.toggleSettings = function(){
@@ -270,7 +323,8 @@ async function runAnalysis(){
         history: historyText,
         apiKey: apiKey,
         model: model,
-        prepMode: prepMode
+        prepMode: prepMode,
+        userRole: selectedRole
       })
     });
     var data = await res.json();
@@ -589,17 +643,34 @@ async function checkExtension(){
     var r = await fetch('/api/status');
     var data = await r.json();
     extensionConnected = data.extensionConnected || false;
-    var ind = document.getElementById('ext-indicator');
-    if(extensionConnected){
-      ind.classList.add('show');
-      var pn = document.getElementById('ext-platform-name');
-      if(pn) pn.textContent = data.platform || 'Meeting';
-      var wc = document.getElementById('ext-word-count');
-      if(wc) wc.textContent = (data.transcriptWords || 0) + ' words';
-    } else {
-      ind.classList.remove('show');
-    }
-  } catch(e){ extensionConnected = false; }
+    updateConnectStrip(extensionConnected, data.platform, data.transcriptWords || 0);
+  } catch(e){
+    extensionConnected = false;
+    updateConnectStrip(false, null, 0);
+  }
+}
+
+function updateConnectStrip(connected, platform, wordCount){
+  var csLive = document.getElementById('cs-live');
+  var csConnect = document.getElementById('cs-connect');
+  if(!csLive || !csConnect) return;
+  var modeTabs = document.querySelector('.mode-tabs');
+  var modeCompat = document.querySelector('.mode-compat');
+  if(connected){
+    csLive.style.display = 'flex';
+    csConnect.style.display = 'none';
+    var csPlatform = document.getElementById('cs-platform');
+    if(csPlatform) csPlatform.textContent = platform || 'Meeting';
+    var csWords = document.getElementById('cs-live-words');
+    if(csWords) csWords.textContent = wordCount + ' word' + (wordCount !== 1 ? 's' : '') + ' captured';
+    if(modeTabs) modeTabs.style.display = 'none';
+    if(modeCompat) modeCompat.style.display = 'none';
+  } else {
+    csLive.style.display = 'none';
+    csConnect.style.display = 'block';
+    if(modeTabs) modeTabs.style.display = '';
+    if(modeCompat) modeCompat.style.display = '';
+  }
 }
 
 async function syncExtTranscript(){
@@ -614,6 +685,8 @@ async function syncExtTranscript(){
       scheduleAnalysis();
       var wc = document.getElementById('ext-word-count');
       if(wc) wc.textContent = data.wordCount + ' words';
+      var csWords = document.getElementById('cs-live-words');
+      if(csWords) csWords.textContent = data.wordCount + ' word' + (data.wordCount !== 1 ? 's' : '') + ' captured';
     }
   } catch(e){}
 }
@@ -626,6 +699,8 @@ window.resetExtSession = function(){
   updateTranscript();
   var wc = document.getElementById('ext-word-count');
   if(wc) wc.textContent = '0 words';
+  var csWords = document.getElementById('cs-live-words');
+  if(csWords) csWords.textContent = '0 words captured';
 };
 
 window.startBtnClick = function(){
