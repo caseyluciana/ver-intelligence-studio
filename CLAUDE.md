@@ -1,5 +1,8 @@
 # VER Intelligence Hub — Project Context
 
+## Session Start — Read This First
+At the start of every session, read `.claude/projects/c--Users-ccandelaria-Projects-CW-Rate-Benchmarks/memory/SESSION_BRIEF.md` before anything else. It captures both where the work stands AND how the last session felt. The technical context tells you what to build. The sentiment tells you who you're building with.
+
 ## What this project is
 A static multi-page web app called the **VER Intelligence Hub** (Vendor Engagement & Reliability Intelligence Hub). It is a FY27 portfolio command center for DET vendor intelligence, renewals, governance, and TCO actions.
 
